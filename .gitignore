@@ -1,0 +1,6 @@
+node_modules
+out
+.DS_Store
+stories/*/audio/tmp
+stories/*/audio/pre.wav
+stories/*/sfx/*.mp3

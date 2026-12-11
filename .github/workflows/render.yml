@@ -1,0 +1,70 @@
+name: Render video (shorts-animados-3d)
+on:
+  push:
+    branches: ["main"]
+    paths: ["render.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PARTS: 20
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
+      - run: npx remotion browser ensure
+      - name: Render potongan
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p out
+          COMP="$(jq -r .composition render.json)"
+          TOTAL="$(jq -r .total_frames render.json)"
+          A=$(( TOTAL * PART / PARTS )); B=$(( TOTAL * (PART + 1) / PARTS - 1 ))
+          npx remotion render src/index.ts "$COMP" "out/part-$(printf %02d "$PART").mp4" --frames="$A-$B" --codec=h264 --crf=16 --muted --gl=swangle --scale="$(jq -r .scale render.json)" --timeout=600000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: out/part-*.mp4
+          retention-days: 1
+          if-no-files-found: error
+  merge:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: part-*, path: out, merge-multiple: true }
+      - name: Gabungkan dan pasang suara
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          for f in out/part-*.mp4; do echo "file '$PWD/$f'"; done > out/list.txt
+          ffmpeg -v error -f concat -safe 0 -i out/list.txt -c copy out/silent.mp4
+          AUDIO="$(jq -r '.audio // ""' render.json)"
+          if [ -n "$AUDIO" ] && [ -f "$AUDIO" ]; then
+            ffmpeg -v error -i out/silent.mp4 -i "$AUDIO" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart out/video.mp4
+          else
+            ffmpeg -v error -i out/silent.mp4 -c copy -movflags +faststart out/video.mp4
+          fi
+      - name: Satukan video dan metadata
+        id: paket
+        run: |
+          TITLE="$(jq -r '.title // "video"' render.json)"
+          META="$(jq -r '.metadata // ""' render.json)"
+          mkdir -p out/paket
+          mv out/video.mp4 "out/paket/$TITLE.mp4"
+          if [ -n "$META" ] && [ -f "$META" ]; then cp "$META" out/paket/; fi
+          echo "name=$TITLE" >> "$GITHUB_OUTPUT"
+          ls -la out/paket
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ steps.paket.outputs.name }}", path: out/paket/, retention-days: 7 }
