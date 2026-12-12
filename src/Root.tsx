@@ -1,9 +1,9 @@
 import React from "react";
 import { AbsoluteFill, Composition } from "remotion";
-import { SandalShort } from "./videos/warteg/Bridge";
-import { Captions } from "./videos/warteg/Captions";
-import { FPS } from "./videos/warteg/story";
-import { NEW_TOTAL } from "./videos/warteg/timemap";
+import { SandalShort } from "./videos/bakso/Bridge";
+import { Captions } from "./videos/bakso/Captions";
+import { FPS } from "./videos/bakso/story";
+import { NEW_TOTAL } from "./videos/bakso/timemap";
 const Full: React.FC = () => (
   <AbsoluteFill>
     <SandalShort />
@@ -12,6 +12,6 @@ const Full: React.FC = () => (
 );
 export const Root: React.FC = () => (
   <>
-    <Composition id="Warteg" component={Full} durationInFrames={NEW_TOTAL} fps={FPS} width={1080} height={1920} />
+    <Composition id="Bakso" component={Full} durationInFrames={NEW_TOTAL} fps={FPS} width={1080} height={1920} />
   </>
 );

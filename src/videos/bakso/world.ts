@@ -8,7 +8,7 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { FPS, SHOTS, camAt, ShotDef } from "./story";
-import { buildPlaces, NIGHT } from "./places";
+import { buildPlaces, NIGHT, DUSK } from "./places";
 
 const RAIN_N = 5200, RAIN_R = 14, RAIN_H = 12, RAIN_V = 10.5, RAIN_L = 0.42;
 const rr = (i: number, s: number) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -193,7 +193,8 @@ export class World {
       mat.map = this.cloudMaps[s.light][i % 4];
     }
     this.updateRain(!!s.rain, t, cam);
-    for (const m of NIGHT) m.visible = s.light === "night";
+    for (const m of NIGHT) m.visible = s.light === "night" || s.light === "dusk";
+    for (const m of DUSK) m.visible = s.light === "dusk";
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, f, { pos: cam.position, right });

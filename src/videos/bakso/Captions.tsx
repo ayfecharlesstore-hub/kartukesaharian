@@ -17,7 +17,7 @@ const group = (words: Word[], maxWords = 4, maxChars = 22) => {
   return out;
 };
 
-import palabras from "../../../stories/warteg/audio/words.json";
+import palabras from "../../../stories/bakso/audio/words.json";
 export const Captions: React.FC = () => {
   const words = palabras as Word[];
   const frame = useCurrentFrame();

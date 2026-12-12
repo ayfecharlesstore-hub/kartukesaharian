@@ -4,9 +4,9 @@ import {
   Pen, bodyFront, bodySide, fxContact, fxShadow, fxPuff, soldier, townsfolk,
   Outfit, Expr, FrontOpts, SideOpts, SKINS,
 } from "./toon";
-import TALK from "../../../stories/warteg/audio/talk.json";
+import TALK from "../../../stories/bakso/audio/talk.json";
 import { FPS, SHOTS, PLACE, V3, smooth, clamp01, camAt } from "./story";
-import { BUNGKUS, KASIR, BENCH_G } from "./layout";
+import { POS, KAPUR_X, MANGGA, WARUNG, CART_MANGGA } from "./layout";
 import { LAMPS } from "./places";
 import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
@@ -216,23 +216,21 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 
 export type Stage = { places: Place[]; fx: FxPlace[] };
 // ---------------- tokoh ----------------
-const SARI: Outfit = { jacket: "#efe1c2", dress: "#2f5a3a", pants: "#2f5a3a", boots: "#3a2a20", hat: "kerudung", cap: "#d2b48a", skin: SKINS[1], build: "stout" };
-const SARI_MUDA: Outfit = { ...SARI, build: undefined };
-const RAKA: Outfit = { jacket: "#1f3a6a", pants: "#7a5a3a", boots: "#1e1a1c", hat: "hair", hair: "#1e1a1c", skin: SKINS[2] };
-const DARMA: Outfit = { jacket: "#9a7e5a", pants: "#7a6448", boots: "#1e1a1c", hat: "cap", cap: "#6a5236", moustache: "#e8e4dc", skin: SKINS[2], buttons: "#e8c45a" };
-const DARMA_MUDA: Outfit = { ...DARMA, jacket: "#7a5a2e", pants: "#5a4428", cap: "#4a3418", moustache: "#1e1a1c" };
-const ANAK: Outfit = { jacket: "#e8d070", pants: "#8a8e98", boots: "#3a2a20", hat: "hair", hair: "#1e1a1c", build: "kid", skin: SKINS[3] };
-const WATI: Outfit = { jacket: "#f0a0b8", dress: "#f6c8d6", pants: "#6a3a52", boots: "#5a3b2a", hat: "hair", hair: "#2a1d16", skin: SKINS[2], build: "stout" };
-const HAJI: Outfit = { jacket: "#f4f1ea", dress: "#3d6a5a", pants: "#3d6a5a", boots: "#3a2a20", hat: "peci", cap: "#f4f1ea", moustache: "#d8d4cc", skin: SKINS[1] };
-const DIMAS: Outfit = { jacket: "#f07a2a", pants: "#3d4440", boots: "#1e1a1c", hat: "cap", cap: "#1e1a1c", skin: SKINS[3] };
-const MBOK: Outfit = { jacket: "#c8a06a", dress: "#8a5a3a", pants: "#5a3b2a", boots: "#3a2a20", hat: "kerudung", cap: "#8a5a3a", skin: SKINS[2], build: "stout" };
-const WARGA = (v: number): Outfit => ({ jacket: ["#3d6a8a", "#8a4a3a", "#5a8a3a"][v % 3], pants: "#3d4440", boots: "#2a1d16", hat: v % 2 ? "cap" : "hair", cap: "#3d4466", hair: "#1e1a1c", skin: SKINS[v % 4] });
+const RT: Outfit = { jacket: "#8a5a2e", pants: "#1e1a1c", boots: "#5a3b2a", hat: "peci", cap: "#1e1a1c", moustache: "#1e1a1c", skin: SKINS[2], buttons: "#e8c45a", build: "stout" };
+const SLAMET: Outfit = { jacket: "#f4f1ea", dress: "#2f6fd0", pants: "#3d4466", boots: "#2a1d16", hat: "cap", cap: "#8a8e98", skin: SKINS[3] };
+const BURT: Outfit = { jacket: "#3f8a52", dress: "#8a5a3a", pants: "#5a3b2a", boots: "#3a2a20", hat: "hair", hair: "#2a1d16", skin: SKINS[1], build: "stout" };
+const DARMI: Outfit = { jacket: "#f0a0b8", dress: "#f6c0d0", pants: "#c86a8a", boots: "#5a3b2a", hat: "hair", hair: "#1e1a1c", skin: SKINS[2], build: "stout" };
+const BIMO: Outfit = { jacket: "#f0c43a", pants: "#2f6fd0", boots: "#2a1d16", hat: "hair", hair: "#1e1a1c", build: "kid", skin: SKINS[3] };
+const KID2: Outfit = { jacket: "#d8392f", pants: "#3d4466", boots: "#2a1d16", hat: "hair", hair: "#1e1a1c", build: "kid", skin: SKINS[2] };
+const HAJI: Outfit = { jacket: "#f4f1ea", dress: "#3d6a5a", pants: "#3d6a5a", boots: "#3a2a20", hat: "peci", cap: "#f4f1ea", moustache: "#e8e4dc", skin: SKINS[1] };
+const RINA: Outfit = { jacket: "#f07a2a", pants: "#3a5a8a", boots: "#f4f1ea", hat: "hair", hair: "#1e1a1c", skin: SKINS[1] };
+const WARGA = (v: number): Outfit => ({ jacket: ["#3d6a8a", "#8a4a3a", "#5a8a3a", "#c8a06a"][v % 4], dress: v % 2 ? "#a86a8a" : undefined, pants: "#3d4440", boots: "#2a1d16", hat: v % 3 === 0 ? "cap" : "hair", cap: "#3d4466", hair: "#1e1a1c", skin: SKINS[v % 4] });
 /** every name a shot must show (check_frames.mjs projects these through the camera); REQ_FROM = only from that frame on */
 export const REQUIRED: Record<number, string[]> = {
-  1: ["sari"], 5: ["raka"], 6: ["sari"], 7: ["raka"], 9: ["darma"], 10: ["darma"], 11: ["darma"], 12: ["raka", "sari"],
-  13: ["sari", "darma"], 14: ["sari", "darma"], 15: ["raka"], 16: ["darma", "anak"],
+  1: ["slamet"], 2: ["rt"], 3: ["darmi", "bimo"], 4: ["rt", "slamet"], 5: ["rt"], 6: ["slamet"], 7: ["slamet"], 8: ["rt", "slamet"],
+  9: ["haji"], 10: ["slamet", "rt"],
 };
-export const REQ_FROM: Record<number, number> = { 1: 150, 5: 760, 9: 1600, 14: 2580, 16: 2940 };
+export const REQ_FROM: Record<number, number> = { 3: 640, 9: 2560 };
 
 const FRONT = { side: false, mirror: false };
 type Opt = { expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number; prop?: FrontOpts["prop"]; seat?: number };
@@ -262,25 +260,36 @@ const card = (out: Stage, key: string, cw: number, ch: number, draw: (p: Pen) =>
 const pop = (f: number, f0: number, n = 7) => { const u = clamp01((f - f0) / n); return u < 1 ? Math.max(0.05, 1.18 * Math.sin(u * Math.PI * 0.5)) : 1; };
 
 // ---------------- kartu efek (benda) ----------------
-const bungkus = (open = 0) => (p: Pen) => { const g = p.g;
-  if (open) { g.fillStyle = "#c89a5a"; g.beginPath(); g.ellipse(128, 150, 110, 52, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 7; g.strokeStyle = INKC; g.stroke();
-    g.fillStyle = "#fffaf0"; g.beginPath(); g.ellipse(open > 1 ? 110 : 128, 136, open > 1 ? 50 : 76, 34, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = "#c8602a"; g.beginPath(); g.ellipse(170, 150, 24, 14, 0, 0, Math.PI * 2); g.fill(); g.stroke(); return; }
-  g.fillStyle = "#b8864e"; g.beginPath(); g.moveTo(28, 150); g.lineTo(128, 86); g.lineTo(228, 150); g.lineTo(128, 212); g.closePath(); g.fill(); g.lineWidth = 8; g.strokeStyle = INKC; g.stroke();
-  g.lineWidth = 3; g.beginPath(); g.moveTo(78, 118); g.lineTo(178, 182); g.stroke();
-  g.strokeStyle = "#d8261f"; g.lineWidth = 10; g.beginPath(); g.moveTo(70, 178); g.lineTo(186, 120); g.stroke(); g.beginPath(); g.moveTo(70, 122); g.lineTo(186, 180); g.stroke();
+/** the blue bakso cart, seen from the side: glass case with bakso and noodles, steaming pot, big wheels, bell; sim = laminated card on the glass */
+const gerobak = (sim: boolean) => (p: Pen) => { const g = p.g; const L = 9;
+  g.lineJoin = "round"; g.lineWidth = L; g.strokeStyle = INKC;
+  const rect = (x: number, y: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(x, y, w, h); g.strokeRect(x, y, w, h); };
+  rect(40, 200, 360, 170, "#2f6fd0");                                   // body
+  for (let i = 0; i < 4; i++) { g.lineWidth = 3; g.beginPath(); g.moveTo(60 + i * 90, 210); g.lineTo(60 + i * 90, 360); g.stroke(); } g.lineWidth = L;
+  g.fillStyle = "rgba(210,236,246,0.85)"; g.fillRect(70, 80, 300, 120); g.strokeRect(70, 80, 300, 120);   // glass case
+  for (let i = 0; i < 7; i++) { g.fillStyle = "#c8a070"; g.beginPath(); g.arc(100 + i * 22, 180, 11, 0, Math.PI * 2); g.fill(); g.lineWidth = 3; g.stroke(); }
+  g.strokeStyle = "#f0d070"; g.lineWidth = 5; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(270 + i * 12, 190); g.bezierCurveTo(260 + i * 12, 150, 290 + i * 12, 130, 275 + i * 12, 110); g.stroke(); }
+  g.strokeStyle = INKC; g.lineWidth = L;
+  rect(60, 60, 320, 22, "#f0c43a");                                     // roof board
+  g.fillStyle = "#d8392f"; g.font = "bold 26px 'DejaVu Sans', sans-serif"; g.textAlign = "center"; g.fillText("BAKSO", 220, 248);
+  g.fillStyle = "#c8ccd4"; g.beginPath(); g.ellipse(420, 230, 46, 18, 0, 0, Math.PI * 2); g.fill(); g.stroke(); // pot
+  g.fillRect(374, 230, 92, 90); g.strokeRect(374, 230, 92, 90);
+  g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = 6; for (const dx of [-18, 0, 18]) { g.beginPath(); g.moveTo(420 + dx, 205); g.bezierCurveTo(400 + dx, 175, 440 + dx, 150, 420 + dx, 120); g.stroke(); }
+  g.strokeStyle = INKC; g.lineWidth = L;
+  for (let i = 0; i < 4; i++) { g.fillStyle = "#fbfaf6"; g.beginPath(); g.ellipse(120 + i * 6, 196 - i * 6, 34, 9, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 3; g.stroke(); } g.lineWidth = L;
+  for (const x of [110, 330]) { g.fillStyle = "#3a3a40"; g.beginPath(); g.arc(x, 380, 52, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = "#c8ccd4"; g.beginPath(); g.arc(x, 380, 18, 0, Math.PI * 2); g.fill(); g.stroke(); }
+  g.beginPath(); g.moveTo(40, 230); g.lineTo(-4 + 10, 200); g.stroke(); rect(4, 190, 14, 22, "#5a3a26");   // handle
+  g.fillStyle = "#e8c45a"; g.beginPath(); g.arc(22, 178, 10, 0, Math.PI * 2); g.fill(); g.lineWidth = 4; g.stroke();
+  if (sim) { g.lineWidth = 4; rect(250, 100, 92, 62, "#f6e9a8"); rect(258, 108, 26, 36, "#9ac0e0"); g.fillStyle = INKC; g.font = "bold 18px 'DejaVu Sans', sans-serif"; g.fillText("SIM", 312, 132); }
 };
-const lap = (p: Pen) => { const g = p.g; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { g.fillStyle = (i + j) % 2 ? "#d8261f" : "#fffaf0"; g.fillRect(48 + i * 26, 70 + j * 20, 26, 20); }
-  g.lineWidth = 6; g.strokeStyle = INKC; g.strokeRect(48, 70, 156, 120); };
-const senter = (on: boolean) => (p: Pen) => { const g = p.g;
-  if (on) { const gr = g.createLinearGradient(110, 128, 250, 128); gr.addColorStop(0, "rgba(255,240,170,0.75)"); gr.addColorStop(1, "rgba(255,240,170,0)"); g.fillStyle = gr; g.beginPath(); g.moveTo(110, 120); g.lineTo(256, 60); g.lineTo(256, 196); g.lineTo(110, 136); g.closePath(); g.fill(); }
-  g.fillStyle = "#2b2b30"; g.fillRect(20, 116, 92, 24); g.fillStyle = "#f0c43a"; g.fillRect(104, 110, 14, 36); g.lineWidth = 5; g.strokeStyle = INKC; g.strokeRect(20, 116, 92, 24); };
-const piring = (p: Pen) => { const g = p.g; g.fillStyle = "#f4f6f8"; g.beginPath(); g.ellipse(128, 150, 112, 46, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 7; g.strokeStyle = INKC; g.stroke();
-  g.fillStyle = "#fffaf0"; g.beginPath(); g.ellipse(110, 138, 60, 28, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#5a8a3a"; g.beginPath(); g.ellipse(170, 146, 30, 16, 0, 0, Math.PI * 2); g.fill(); };
-const uang = (p: Pen) => { const g = p.g; g.fillStyle = "#7ac08a"; g.fillRect(40, 90, 176, 84); g.lineWidth = 6; g.strokeStyle = INKC; g.strokeRect(40, 90, 176, 84);
-  g.beginPath(); g.arc(128, 132, 24, 0, Math.PI * 2); g.stroke(); };
-const tas = (p: Pen) => { const g = p.g; g.fillStyle = "#8a6a4a"; g.fillRect(50, 110, 156, 110); g.lineWidth = 7; g.strokeStyle = INKC; g.strokeRect(50, 110, 156, 110);
-  g.fillStyle = "#f4f1ea"; g.fillRect(70, 70, 116, 60); g.strokeRect(70, 70, 116, 60); for (let i = 0; i < 4; i++) { g.fillStyle = INKC; g.fillRect(82, 82 + i * 11, 90 - i * 10, 4); } };
+const laptop = (p: Pen) => { const g = p.g; g.lineWidth = 7; g.strokeStyle = INKC; g.fillStyle = "#c8ccd4"; g.fillRect(40, 150, 176, 20); g.strokeRect(40, 150, 176, 20);
+  g.fillStyle = "#3a3a40"; g.beginPath(); g.moveTo(60, 150); g.lineTo(80, 60); g.lineTo(200, 60); g.lineTo(196, 150); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#9ac0e0"; g.fillRect(88, 70, 100, 66); };
+const kelereng = (p: Pen) => { const g = p.g; for (const [x, y, c] of [[60, 200, "#2f6fd0"], [110, 210, "#d8392f"], [150, 196, "#2fa05a"], [190, 214, "#f0c43a"], [230, 204, "#8a4ac8"]] as const) {
+  g.fillStyle = c; g.beginPath(); g.arc(x, y, 12, 0, Math.PI * 2); g.fill(); g.lineWidth = 4; g.strokeStyle = INKC; g.stroke(); } };
+const tongkat = (p: Pen) => { const g = p.g; g.lineWidth = 10; g.strokeStyle = "#6a4a2e"; g.beginPath(); g.moveTo(128, 250); g.lineTo(128, 20); g.quadraticCurveTo(128, 0, 150, 6); g.stroke(); };
+const nomor = (p: Pen) => { const g = p.g; g.fillStyle = "#fffaf0"; g.fillRect(60, 70, 136, 100); g.lineWidth = 6; g.strokeStyle = INKC; g.strokeRect(60, 70, 136, 100); g.fillStyle = "#d8392f"; g.font = "bold 60px 'DejaVu Sans', sans-serif"; g.textAlign = "center"; g.fillText("01", 128, 142); };
+const flash = (p: Pen) => { const g = p.g; const gr = g.createRadialGradient(128, 128, 2, 128, 128, 124);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,240,0.6)"); gr.addColorStop(1, "rgba(255,255,240,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); };
 const halo = (p: Pen) => { const g = p.g; const gr = g.createRadialGradient(128, 128, 4, 128, 128, 124);
   gr.addColorStop(0, "rgba(255,236,170,0.95)"); gr.addColorStop(0.25, "rgba(255,210,120,0.45)"); gr.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); };
 // ---------------- kartu bantu (angka & waktu): billboard in front of the lens, upper frame, inside the Shorts safe zone ----------------
@@ -294,25 +303,23 @@ const txt = (g: CanvasRenderingContext2D, s: string, x: number, y: number, px: n
   g.font = `bold ${px}px 'DejaVu Sans', 'Arial Black', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
   g.lineWidth = px * 0.16; g.strokeStyle = "#fffaf0"; g.lineJoin = "round"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y);
 };
-const oneCard = (word: string, col: string) => (p: Pen) => { const g = p.g; paper(g, 40, 50, 420, 400, "#fffaf0"); txt(g, "1", 250, 205, 190, col); txt(g, word, 250, 375, 70); };
-const clockCard = (p: Pen) => { const g = p.g;
-  paper(g, 30, 40, 440, 420, "#fffaf0");
-  g.beginPath(); g.arc(250, 200, 118, 0, Math.PI * 2); g.fillStyle = "#e8f0f8"; g.fill(); g.lineWidth = 12; g.strokeStyle = INKC; g.stroke();
-  for (let h = 0; h < 12; h++) { const a = (h / 12) * Math.PI * 2; g.beginPath(); g.moveTo(250 + Math.sin(a) * 96, 200 - Math.cos(a) * 96); g.lineTo(250 + Math.sin(a) * 108, 200 - Math.cos(a) * 108); g.lineWidth = 6; g.stroke(); }
-  const ah = (-1 / 12) * Math.PI * 2; g.lineWidth = 14; g.beginPath(); g.moveTo(250, 200); g.lineTo(250 + Math.sin(ah) * 60, 200 - Math.cos(ah) * 60); g.stroke();
-  g.lineWidth = 9; g.beginPath(); g.moveTo(250, 200); g.lineTo(250, 112); g.stroke();
-  txt(g, "PUKUL 11", 250, 392, 76);
-};
-const handsCard = (p: Pen) => { const g = p.g; paper(g, 40, 50, 420, 400, "#fffaf0");
-  for (const dx of [-70, 70]) { g.fillStyle = "#e0a878"; g.beginPath(); g.ellipse(250 + dx, 200, 52, 70, dx < 0 ? -0.3 : 0.3, 0, Math.PI * 2); g.fill(); g.lineWidth = 9; g.strokeStyle = INKC; g.stroke(); }
-  txt(g, "2 TANGAN", 250, 375, 72); };
-const monthCard = (p: Pen) => { const g = p.g; paper(g, 40, 40, 420, 420, "#fffaf0");
-  g.fillStyle = "#d8392f"; g.beginPath(); g.roundRect(47, 47, 406, 110, [28, 28, 0, 0]); g.fill();
-  txt(g, "SEBULAN", 250, 104, 64, "#fffaf0"); txt(g, "30 HARI", 250, 300, 104, INKC); };
-const halfCard = (p: Pen) => { const g = p.g; paper(g, 40, 50, 420, 400, "#fffaf0");
-  g.fillStyle = "#fffaf0"; g.beginPath(); g.arc(250, 200, 100, 0, Math.PI * 2); g.fill(); g.lineWidth = 9; g.strokeStyle = INKC; g.stroke();
-  g.fillStyle = "#f0b429"; g.beginPath(); g.moveTo(250, 200); g.arc(250, 200, 100, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.fill(); g.stroke();
-  txt(g, "SEPARUH", 250, 375, 70); };
+const yearCard = (p: Pen) => { const g = p.g; paper(g, 40, 40, 420, 420, "#fffaf0");
+  g.fillStyle = "#2f6fd0"; g.beginPath(); g.roundRect(47, 47, 406, 110, [28, 28, 0, 0]); g.fill();
+  txt(g, "PERPANJANG", 250, 104, 56, "#fffaf0"); txt(g, "1x", 250, 255, 130, "#d8392f"); txt(g, "SETAHUN", 250, 385, 70); };
+const bowlCard = (p: Pen) => { const g = p.g; paper(g, 40, 40, 420, 420, "#fffaf0");
+  g.fillStyle = "#fbfaf6"; g.beginPath(); g.moveTo(120, 150); g.lineTo(380, 150); g.lineTo(330, 270); g.lineTo(170, 270); g.closePath(); g.fill(); g.lineWidth = 10; g.strokeStyle = INKC; g.stroke();
+  g.fillStyle = "#d8392f"; g.beginPath(); g.arc(250, 205, 22, 0, Math.PI * 2); g.fill();
+  for (const dx of [-60, -20, 20, 60]) { g.fillStyle = "#c8a070"; g.beginPath(); g.arc(250 + dx, 140, 22, 0, Math.PI * 2); g.fill(); g.lineWidth = 5; g.stroke(); }
+  txt(g, "1 MANGKUK", 250, 335, 66, "#d8392f"); txt(g, "+ TETELAN", 250, 410, 58); };
+/** the twist: the laminated card up close (kind 0 = "Surat Izin Mengemudi?", 1 = "Surat Izin MANGKAL!") */
+const simCard = (kind: number) => (p: Pen) => { const g = p.g;
+  paper(g, 20, 110, 460, 290, "#f6e9a8");
+  g.fillStyle = "#9ac0e0"; g.fillRect(48, 150, 120, 150); g.lineWidth = 6; g.strokeStyle = INKC; g.strokeRect(48, 150, 120, 150);
+  g.fillStyle = "#e0a878"; g.beginPath(); g.arc(108, 205, 34, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = "#8a8e98"; g.fillRect(74, 168, 68, 14);
+  txt(g, "SIM", 320, 175, 86, "#2f6fd0");
+  if (kind === 0) { txt(g, "Surat Izin", 320, 248, 40); txt(g, "Mengemudi?", 320, 300, 44, "#8a8e98"); }
+  else { txt(g, "Surat Izin", 320, 248, 40); txt(g, "MANGKAL!", 320, 304, 56, "#d8392f"); }
+  txt(g, "GEROBAK BAKSO PAK SLAMET", 250, 370, 26); };
 /** the help card in front of the lens: centred a little left of the safe-zone centre, in the upper third of the frame */
 const front = (out: Stage, id: number, f: number, key: string, draw: (p: Pen) => void, f0: number, f1: number, sz = 0.34, ny = 0.5, nx = -0.04) => {
   if (f < f0 || f >= f1) return;
@@ -347,33 +354,19 @@ const actor = (out: Stage, cam: CamInfo, f: number, i: number, who: string, o: O
 };
 /** mouth opening from the narration audio, only while the character says the line */
 const speak = (f: number): Partial<Opt> => ({ say: (TALK.say as number[])[Math.round(f)] ?? 0, shape: (TALK.shape as number[])[Math.round(f)] ?? 0 });
-const SPEECH = { raka: [[786, 900]], sari: [[1027, 1088]], darma: [[1946, 1992]], darma_muda: [[2627, 2690]] } as Record<string, number[][]>;
+const SPEECH = { rt: [[375, 465], [1173, 1386], [1709, 1798], [2755, 2883]], slamet: [[2667, 2725]] } as Record<string, number[][]>;
 const talk = (who: string, f: number) => { for (const [a, b] of SPEECH[who] ?? []) if (f >= a && f < b) return speak(f); return {}; };
 const ex = (f: number, steps: [number, Expr][]): Expr => { let e = steps[0][1]; for (const [s, x] of steps) if (f >= s - 2) e = x; return e; };
 
-/** canvas point for a hand that must land on world point m (x, z) at 0.92 m height, for a front-facing card standing at c (x, z) */
-const grab = (cam: CamInfo, c: [number, number], m: [number, number]): FrontOpts["prop"] => {
-  const off = (m[0] - c[0]) * cam.right.x + (m[1] - c[1]) * cam.right.z;
-  return ["grab", Math.round(300 + off / SU), Math.round(975 - 0.92 / SU)];
+type WPt = [number, number, number];
+/** the cart's route: arrive and stop at the pos ronda; to the mango tree for the exam; the exam back to the chalk line; (dusk) parked under the tree */
+const CART: WPt[] = [[0, -20, 0.3], [372, -3.6, 0.3], [1195, -3.6, 0.3], [1300, 4.5, 0.3], [1345, 4.5, -4.0], [1420, 4.5, -4.0], [1525, 4.5, 0.2], [1642, KAPUR_X + 0.85, 0.3]];
+/** which way the cart points (x, z), for the pusher behind it: look a few frames back along the route */
+const cartDir = (f: number): [number, number] => {
+  for (let k = 0; k < 3000; k += 4) { const a = trackAt(CART, f - k), b = trackAt(CART, f - k - 4); const dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz);
+    if (l > 0.01) return [dx / l, dz / l]; }
+  return [1, 0];
 };
-/** world point q seen through the camera, expressed on the canvas of a front card standing at c (x, z) */
-const onCard = (cam: CamInfo, c: [number, number], q: [number, number, number]): [number, number] => {
-  const P = cam.pos, nx = P.x - c[0], nz = P.z - c[1], nl = Math.hypot(nx, nz) || 1;
-  const dx = q[0] - P.x, dy = q[1] - P.y, dz = q[2] - P.z;
-  const t = ((c[0] - P.x) * nx + (c[1] - P.z) * nz) / (dx * nx + dz * nz || 1e-6);
-  const X = P.x + t * dx, Y = P.y + t * dy, Z = P.z + t * dz;
-  const lat = (X - c[0]) * cam.right.x + (Z - c[1]) * cam.right.z;
-  return [Math.round(300 + lat / SU), Math.round(975 - Y / SU)];
-};
-/** Pak Darma takes the bungkus off the etalase: hands reach it (1784-1796), lift it to the chest (1796-1812), then hold (bow lowers it) */
-const take = (cam: CamInfo, f: number, c: [number, number], bow: number): FrontOpts["prop"] => {
-  if (f >= 1812) return ["hold", bow];
-  const [ex, ey] = onCard(cam, c, [PLACE.pasar + BUNGKUS[0], BUNGKUS[1], BUNGKUS[2]]);
-  if (f < 1796) { const r = clamp01((f - 1784) / 10); return ["hold", 0, 1 - r, ex, ey, 0]; }
-  return ["hold", 0, clamp01((f - 1796) / 16), ex, ey, 1];
-};
-/** the floor behind the etalase is raised 30 cm (so Ibu Sari's hands work above the counter); ramps down at the west gap */
-const BEHIND = (x: number, z: number) => (z < -0.8 ? 0.3 * clamp01((x - PLACE.pasar + 2.65) / 0.3) : 0);
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1], t = f / FPS;
@@ -381,81 +374,67 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   findSun(cam, SUN);
   const sw = (a: number, k = 1) => 3 * Math.sin(t * 2.2 * k + a);
   const wob = (a: number) => ({ headTilt: sw(a) });
-  const H = PLACE.pasar, B = BUNGKUS;
+  const H = PLACE.kampung;
   const prop = (key: string, draw: (p: Pen) => void, x: number, y: number, z: number, w: number, h: number, cw = 256, ch = 256) => card(out, key, cw, ch, draw, x, y, z, w, h);
-  const onEtalase = () => prop("bk", bungkus(0), H + B[0], B[1], B[2], 0.42, 0.42);
-  if (s.light === "night") for (const [x, y, z, fl] of LAMPS) {          // warm halos around the bulbs (one alley lamp flickers)
-    const on = !fl || (Math.sin(f * 0.9) + Math.sin(f * 0.37 + 1) > -0.6);
-    if (on) out.fx.push({ key: "halo", cw: 256, ch: 256, draw: halo, x: H + x, y, z, w: 1.5, h: 1.5, soft: true });
-  }
+  if (s.light === "dusk") for (const [x, y, z] of LAMPS) out.fx.push({ key: "halo", cw: 256, ch: 256, draw: halo, x: H + x, y, z, w: 1.6, h: 1.6, soft: true });
   if (s.day === 1) {
-    // ---- malam pertama: Ibu Sari menyisihkan satu bungkus di ujung etalase ----
-    const a = actor(out, cam, f, 1, "sari", SARI, "sari", [[0, H + 1.0, -1.6], [100, H + 1.0, -1.6], [128, H - 1.6, -1.25], [205, H - 1.6, -1.25], [240, H + 0.5, -1.35]],
-      ex(f, [[0, "neutral"], [150, "smile_closed"], [383, "smile"]]), { look: 1, ...wob(1) }, BEHIND);
-    if (f < 140) prop("bk", bungkus(0), a.x + 0.3, 1.35, a.z + 0.1, 0.38, 0.38); else onEtalase();
-    actor(out, cam, f, 5, "wati", WATI, "wati", [[0, H + 5.4, -1.2], [240, H + 5.4, -1.2], [300, H + 5.6, 2.0], [440, H + 16, 2.2]], ex(f, [[0, "smile_closed"]]), { look: -1, ...wob(5) });
-    put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: "smile_closed", look: -1, ...wob(7) });
-    actor(out, cam, f, 8, "warga", WARGA(0), "w0", [[0, H - 22, 4.2], [440, H + 14, 4.4]], "neutral");
-    put(out, cam, t, 9, "warga", WARGA(1), "w1", [H - 8.5, 0, -1.6], { expr: "neutral", look: -1, ...wob(9) });
-    front(out, id, f, "satu", oneCard("BUNGKUS", "#b8864e"), 113, 200);
-  } else if (s.day === 2) {
-    // ---- pagi: bungkus hilang; Raka curiga; Ibu Sari mengelap etalase ----
-    put(out, cam, t, 1, "sari", SARI, "sari", [H + 0.8, 0.3, -0.95], { expr: ex(f, [[0, "neutral"], [962, "smile_closed"], [996, "smile"], [1027, "smile_closed"]]), look: 1, ...wob(1), ...talk("sari", f),
-      prop: f >= 958 ? ["wipe", Math.round(((f - 958) / 24) * 8) / 8 % 1] : null });
-    void lap;
-    actor(out, cam, f, 2, "raka", RAKA, "raka", [[440, H - 6, 1.9], [690, H - 6, 1.9], [760, H + 0.85, 0.55]],
-      ex(f, [[0, "neutral"], [711, "stern"], [834, "nervous"], [891, "stern"], [1027, "nervous"]]), { look: -1, ...wob(2), ...talk("raka", f) });
-    put(out, cam, t, 5, "wati", WATI, "wati", [H + 5.4, 0, -1.2], { expr: "smile", look: -1, ...wob(5) });
-    put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: "grin", look: -1, ...wob(7) });
-    put(out, cam, t, 8, "warga", WARGA(2), "w2", [H - 2.4, 0, 2.55], { expr: "smile_closed", mode: "sit", seat: SEAT, look: 1, ...wob(8) });
-    actor(out, cam, f, 9, "warga", WARGA(0), "w0", [[440, H + 18, 7.6], [1110, H - 20, 7.4]], "neutral");
-  } else if (s.day === 4) {
-    // ---- tiga puluh tahun lalu, siang: Sari muda makan, Darma muda membayar diam-diam ----
-    const sm = trackAt([[2190, H + 0.9, 1.25], [2520, H + 0.9, 1.25], [2575, H + 1.85, 0.8]], f);
-    if (f < 2520) { put(out, cam, t, 1, "sari", SARI_MUDA, "sarimuda", [sm.x, 0, sm.z + SEAT_DZ], { expr: ex(f, [[0, "smile_closed"], [2297, "nervous"]]), mode: "sit", seat: SEAT, look: 1, ...wob(1) });
-      prop("piring", piring, sm.x + 0.05, 0.72, sm.z + SEAT_DZ + 0.22, 0.5, 0.5); }
-    else actor(out, cam, f, 1, "sari", SARI_MUDA, "sarimuda", [[2520, H + 0.9, 1.25], [2575, H + 1.85, 0.8]], ex(f, [[0, "nervous"], [2627, "smile"]]), { look: 1, ...wob(1) });
-    if (f >= 2580 && f < 2700) prop("uang", uang, H + 2.05, 1.05, 0.85, 0.36, 0.36);
-    put(out, cam, t, 3, "darma", DARMA_MUDA, "darmamuda", [H + KASIR.x + 0.05, 0, 0.28],
-      { expr: ex(f, [[0, "smile_closed"], [2627, "grin"], [2690, "smile_closed"]]), look: -1, ...wob(3), ...talk("darma_muda", f), wave: f >= 2620 && f < 2700 ? 0.5 + 0.5 * Math.sin(f * 0.5) : undefined });
-    if (f >= 2390 && f < 2440) prop("uang", uang, H + KASIR.x - 0.1, 1.05, 0.0, 0.32, 0.32);
-    put(out, cam, t, 6, "mbok", MBOK, "mbok", [H + KASIR.x, 0, -1.1], { expr: "smile", look: 1, ...wob(6) });
-    front(out, id, f, "bulan", monthCard, 2458, 2525);
+    // ---- sore itu: gerobak masuk, diberhentikan, difoto, ujian praktik, kartu SIM ----
+    const c = trackAt(CART, f), dir = cartDir(f);
+    card(out, f >= 2030 ? "cartS" : "cart", 512, 448, gerobak(f >= 2030), H + c.x, 0.79, c.z, 1.85, 1.62);
+    const sx = c.x - dir[0] * 1.15, sz = c.z - dir[1] * 1.15 + 0.12;     // Pak Slamet behind the handle
+    const sex = ex(f, [[0, "smile"], [330, "shock"], [692, "nervous"], [1409, "stern"], [1640, "relief_open"], [1817, "grin"], [2104, "shock"], [2226, "laugh"]]);
+    const sp: FrontOpts["prop"] = f >= 975 && f < 1190 ? ["item", 0, 0] : f >= 1800 && f < 1915 ? ["item", 0, Math.round(Math.abs(Math.sin(f * 0.55)) * 2) / 2] : f >= 2000 ? ["item", 2, 0] : null;
+    if (c.mv) go(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], dir, { expr: sex, rate: c.sp > 1.5 ? 2.2 : 1.6, stride: 1.0 });
+    else put(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], { expr: sex, look: 1, ...wob(2), prop: sp, ...talk("slamet", f) });
+    // Pak RT in front of the pos ronda; walks up to hand over the card
+    const rt = trackAt([[0, H - 2.0, 1.45], [1660, H - 2.0, 1.45], [1700, H - 0.6, 1.5], [1950, H - 0.6, 1.5], [1985, H + 2.0, 1.35]], f);
+    const rex = ex(f, [[0, "smile_closed"], [317, "stern"], [865, "stern"], [1173, "stern"], [1640, "smile"], [1709, "grin"], [1977, "smile"], [2226, "laugh"]]);
+    const rp: FrontOpts["prop"] = f >= 862 && f < 1075 ? ["item", 1, 0] : f >= 1955 && f < 1998 ? ["item", 2, 0] : null;
+    if (rt.mv) go(out, cam, t, 1, "rt", RT, "rt", [rt.x, 0, rt.z], [rt.dx, rt.dz], { expr: rex, rate: 1.6 });
+    else put(out, cam, t, 1, "rt", RT, "rt", [rt.x, 0, rt.z], { expr: rex, look: -1, ...wob(1), ...talk("rt", f), prop: rp, wave: f >= 326 && f < 470 && !rp ? 1 : undefined });
+    for (const fl of [923, 963, 1054]) if (f >= fl - 2 && f < fl + 4) out.fx.push({ key: "flash", cw: 256, ch: 256, draw: flash, x: rt.x + 0.25, y: 1.75, z: rt.z + 0.2, w: 1.2, h: 1.2, soft: true });
+    // the kids at their marbles; Bimo runs over to copy Pak RT
+    const bimo = trackAt([[0, H - 11.2, 1.0], [140, H - 11.2, 1.0], [165, H - 11.4, 1.55], [520, H - 11.4, 1.55], [610, H - 1.6, -1.0]], f);
+    const bex = ex(f, [[0, "grin"], [627, "stern"], [710, "grin"], [1546, "nervous"], [1655, "laugh"], [2226, "laugh"]]);
+    if (bimo.mv) go(out, cam, t, 5, "bimo", BIMO, "bimo", [bimo.x, 0, bimo.z], [bimo.dx, bimo.dz], { expr: bex, rate: 2.6 });
+    else put(out, cam, t, 5, "bimo", BIMO, "bimo", [bimo.x, 0, bimo.z], { expr: bex, mode: f < 520 ? "sit" : "stand", look: 1, ...wob(5), wave: f >= 627 && f < 720 ? 1 : undefined });
+    const k2 = trackAt([[0, H - 10.6, 0.6], [140, H - 10.6, 0.6], [165, H - 10.6, 1.4]], f);
+    put(out, cam, t, 6, "anak", KID2, "kid2", [k2.x, 0, k2.z], { expr: "grin", mode: "sit", look: -1, ...wob(6) });
+    prop("kelereng", kelereng, H - 10.9, 0.12, f < 150 ? 0.8 : 1.5, 0.6, 0.6);
+    // neighbours come out: Ibu Darmi with her empty bowl, Bu RT, two from the warung kopi; Pak Haji watches the exam
+    const dm = actor(out, cam, f, 3, "darmi", DARMI, "darmi", [[0, H - 7.3, -2.4], [512, H - 7.3, -2.4], [560, H - 5.6, -1.2]],
+      ex(f, [[0, "neutral"], [565, "grin"], [1546, "nervous"], [1655, "smile"], [2226, "laugh"]]), { look: 1, ...wob(3), prop: ["item", 0, 0] });
+    void dm;
+    actor(out, cam, f, 4, "burt", BURT, "burt", [[0, H - 5.6, 2.4], [515, H - 5.6, 2.4], [580, H - 4.6, 1.6]], ex(f, [[0, "neutral"], [600, "smile_closed"], [2226, "laugh"]]), { look: 1, ...wob(4) });
+    for (let v = 0; v < 2; v++) {
+      const wz = WARUNG.z1 + 0.58 + 0.26;
+      const w = trackAt([[0, H - 15.6 + v * 1.4, wz], [508, H - 15.6 + v * 1.4, wz], [600, H - 7.0 - v * 0.4, -1.5 + v * 3.1]], f);
+      const wex = ex(f, [[0, "smile_closed"], [520, "shock"], [700, "grin"], [1546, "nervous"], [1660, "smile"], [2226, "laugh"]]);
+      if (w.mv) go(out, cam, t, 8 + v, "warga", WARGA(v), "w" + v, [w.x, 0, w.z], [w.dx, w.dz], { expr: wex, rate: 2 });
+      else put(out, cam, t, 8 + v, "warga", WARGA(v), "w" + v, [w.x, 0, w.z], { expr: wex, mode: f < 508 ? "sit" : "stand", seat: f < 508 ? SEAT : undefined, look: 1, ...wob(8 + v) });
+    }
+    put(out, cam, t, 7, "haji", HAJI, "haji", [H + 7.2, 0, -1.2], { expr: f > 1650 ? "smile" : "smile_closed", look: -1, headTilt: f > 1660 && f < 1700 ? 10 : sw(7) });
+    prop("tongkat", tongkat, H + 7.55, 0.6, -1.1, 0.5, 1.2);
+    // Mbak Rina at the pos ronda with her laptop (printing + laminating)
+    put(out, cam, t, 10, "rina", RINA, "rina", [H - 2.3, 0, POS.z0 + 0.35], { expr: ex(f, [[0, "neutral"], [1950, "smile"]]), mode: "sit", seat: 228, look: 1, ...wob(10) });
+    prop("laptop", laptop, H - 1.6, 0.74, POS.z0 + 0.5, 0.5, 0.5);
+    front(out, id, f, "sim0", simCard(0), 2062, 2168, 0.42, 0.45);
+    front(out, id, f, "sim1", simCard(1), 2168, 2262, 0.42, 0.45);
   } else {
-    // ---- malam berikutnya ----
-    // Raka hides behind the gerobak (sitting), jumps up at "berdiri", Ibu Sari holds his hand; afterwards both watch from the corner
-    if (f < 2040) {
-      put(out, cam, t, 2, "raka", RAKA, "raka", [H - 5.9, 0, 2.2], { expr: ex(f, [[0, "stern"], [1295, "neutral"], [1709, "shock"], [1790, "stern"]]), mode: "sit", look: 1, ...wob(2) });
-      prop("senter", senter(f > 1600), H - 5.45, 0.5, 2.35, 0.36, 0.36);
-    } else if (f < 2710) actor(out, cam, f, 2, "raka", RAKA, "raka", [[2040, H - 5.9, 2.2], [2085, H - 4.0, 1.95]], ex(f, [[0, "stern"], [2134, "nervous"]]), { look: 1, ...wob(2), prop: f >= 2131 ? grab(cam, [H - 4.0, 1.95], [H - 3.76, 2.01]) : null });
-    else put(out, cam, t, 2, "raka", RAKA, "raka", [H - 3.8, 0, 1.95], { expr: ex(f, [[0, "nervous"], [3120, "relief_open"], [3330, "smile_closed"]]), look: 1, ...wob(2) });
-    if (f < 2710) actor(out, cam, f, 1, "sari", SARI, "sari", [[1110, H + 0.4, -1.3], [1990, H + 0.4, -1.3], [2012, H - 2.55, -1.3], [2045, H - 2.6, 0.45], [2125, H - 3.5, 2.08]],
-      ex(f, [[0, "smile_closed"], [2113, "neutral"], [2134, "smile_closed"]]), { look: -1, ...wob(1), prop: f >= 2131 ? grab(cam, [H - 3.5, 2.08], [H - 3.76, 2.01]) : null }, BEHIND);
-    else put(out, cam, t, 1, "sari", SARI, "sari", [H - 3.05, 0, 1.6], { expr: ex(f, [[0, "smile_closed"], [3212, "smile"]]), look: 1, ...wob(1) });
-    if (f < 1796) onEtalase();
-    // Pak Darma: from the pos down the alley, takes the bungkus with both hands, bows, then to the bench by the gate
-    const dw: WP[] = [[1110, H - 16.9, -1.0], [1400, H - 16.9, -1.0], [1430, H - 15.2, -1.0], [1700, H - 5.2, -1.0], [1735, H - 3.6, -0.4], [1755, H - 3.0, 0.55], [1790, H - 1.75, 0.62],
-      [2000, H - 1.75, 0.62], [2090, H + 3.6, 0.7], [2290, H + 8.6, 1.0], [2330, H + 9.6, BENCH_G.z]];
-    const sit = f >= 2330;
-    const d = trackAt(dw, f), bow = f >= 1856 && f < 1905 ? 1 : 0;
-    const dex = ex(f, [[0, "smile_closed"], [1790, "smile_closed"], [1856, "relief"], [1946, "smile_closed"], [2924, "smile"], [2993, "smile_closed"]]);
-    if (d.mv) go(out, cam, t, 3, "darma", DARMA, "darma", [d.x, 0, d.z], [d.dx, d.dz], { expr: dex, rate: 1.5, stride: 0.9 });
-    else put(out, cam, t, 3, "darma", DARMA, "darma", [d.x, 0, sit ? BENCH_G.z + SEAT_DZ : d.z], { expr: dex, mode: sit ? "sit" : "stand", seat: sit ? SEAT : undefined, look: sit ? 1 : 0,
-      headTilt: bow ? 14 : f > 2940 && f < 2990 ? -6 : sw(3), ...talk("darma", f), prop: !sit && f >= 1784 ? take(cam, f, [d.x, d.z], bow) : null });
-    if (f >= 1795 && f < 2330 && d.mv) prop("bk", bungkus(0), d.x, 1.05, d.z + 0.25, 0.4, 0.4);
-    else if (f >= 2330 && f < 2924) prop("bk", bungkus(0), H + 9.6, 0.66, BENCH_G.z + SEAT_DZ + 0.2, 0.4, 0.4);
-    else if (f >= 2924) prop(f < 2993 ? "bko" : "bkh", bungkus(f < 2993 ? 1 : 2), H + 9.6, 0.66, BENCH_G.z + SEAT_DZ + 0.2, 0.5, 0.5);
-    // anak penjual koran, asleep on the bench; receives half
-    put(out, cam, t, 4, "anak", ANAK, "anak", [H + 10.55, 0, BENCH_G.z + SEAT_DZ], { expr: f < 3029 ? "relief" : "smile_closed", mode: "sit", seat: SEAT, look: -1, headTilt: f < 3029 ? 16 : 4 });
-    prop("tas", tas, H + 11.15, 0.66, BENCH_G.z + 0.05, 0.38, 0.38);
-    if (f >= 2993) prop("half", bungkus(2), H + 10.4, 0.66, BENCH_G.z + SEAT_DZ + 0.2, 0.36, 0.36);
-    // Pak Haji Rahman passes along the street and nods; Dimas at the parking lot
-    if (f >= 2710) actor(out, cam, f, 6, "haji", HAJI, "haji", [[2710, H + 22, 3.2], [3300, H - 2, 3.2]], ex(f, [[0, "smile_closed"]]), { look: -1, headTilt: 10 });
-    put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: f > 3120 ? "smile" : "neutral", look: -1, ...wob(7) });
-    front(out, id, f, "jam", clockCard, 1548, 1640);
-    front(out, id, f, "tangan", handsCard, 1813, 1868, 0.28, 0.6, -0.5);
-    front(out, id, f, "half", halfCard, 2986, 3060, 0.3, 0.6);
-    front(out, id, f, "porsi", oneCard("PORSI", "#b8864e"), 3134, 3212);
+    // ---- menjelang malam: gerobak resmi mangkal di bawah pohon mangga ----
+    const M = MANGGA, C = CART_MANGGA;
+    card(out, "cartS", 512, 448, gerobak(true), H + C[0], 0.79, C[1], 1.85, 1.62);
+    put(out, cam, t, 2, "slamet", SLAMET, "slamet", [H + C[0] + 1.25, 0, C[1] + 0.2], { expr: ex(f, [[0, "grin"], [2667, "smile"], [2755, "laugh"]]), look: -1, ...wob(2), ...talk("slamet", f), prop: ["item", 0, 0] });
+    put(out, cam, t, 7, "haji", HAJI, "haji", [H + M.x - 1.4, 0, M.z + 1.2 + SEAT_DZ], { expr: ex(f, [[0, "smile_closed"], [2590, "smile"], [2860, "laugh"]]), mode: "sit", seat: SEAT, look: -1, headTilt: f > 2595 && f < 2630 ? 9 : sw(7) });
+    put(out, cam, t, 1, "rt", RT, "rt", [H + 4.4, 0, -5.6], { expr: ex(f, [[0, "smile"], [2755, "laugh"], [2900, "grin"]]), look: 1, ...wob(1), ...talk("rt", f) });
+    const queue: [string, Outfit, string, number, number, FrontOpts["prop"]][] = [
+      ["darmi", DARMI, "darmi", 6.1, -4.0, ["item", 0, 0]], ["bimo", BIMO, "bimo", 6.7, -3.7, null], ["warga", WARGA(0), "w0", 7.3, -3.4, null], ["warga", WARGA(1), "w1", 7.9, -3.1, null]];
+    queue.forEach(([who, o, key, x, z, pr], q) => put(out, cam, t, 3 + q, who, o, key, [H + x, 0, z], { expr: f > 2830 ? "laugh" : "grin", look: 1, ...wob(3 + q), prop: pr }));
+    put(out, cam, t, 9, "burt", BURT, "burt", [H + 5.0, 0, -7.0], { expr: "smile", look: -1, ...wob(9) });
+    if (f >= 2520) prop("nomor", nomor, H + 5.05, 1.12, -4.0, 0.32, 0.32);
+    put(out, cam, t, 10, "rina", RINA, "rina", [H + 8.3, 0, -5.2], { expr: "grin", look: -1, ...wob(10) });
+    front(out, id, f, "tahun", yearCard, 2748, 2815, 0.3, 0.55);
+    front(out, id, f, "mangkuk", bowlCard, 2811, 2895, 0.3, 0.55);
   }
   void smooth; void LIGHTS; void NOINK; void CARD_K; void cardShade; void blobMaterial; void bodyFront; void bodySide; void soldier; void townsfolk; void fxPuff; void fxContact;
   return out;

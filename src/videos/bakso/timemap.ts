@@ -1,4 +1,4 @@
-import MAP from "../../../stories/warteg/audio/timemap.json";
+import MAP from "../../../stories/bakso/audio/timemap.json";
 /** frame real (suara baru) -> frame "lama" tempat semua rencana shot/kamera/tokoh ditulis */
 export const NEW_TOTAL: number = MAP.newTotal;
 export const oldOf = (fn: number): number => {

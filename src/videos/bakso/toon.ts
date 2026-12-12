@@ -451,7 +451,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["wipe", number] | ["hold", number] | ["hold", number, number, number, number, number] | ["grab", number, number];
+export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["wipe", number] | ["hold", number] | ["hold", number, number, number, number, number] | ["grab", number, number] | ["item", number, number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -568,6 +568,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const C = holdAt(prop, tcx, chin + 0.6 * HH, HH);
       for (const side of [-1, 1]) { const S = sh(side), Hd: P2 = [C[0] + side * 0.36 * T.a, C[1] + 0.04 * HH];
         arms.push({ pts: [S, [(S[0] + Hd[0]) / 2 + side * (0.55 * T.a + 4 * u), (S[1] + Hd[1]) / 2 + 0.12 * HH], Hd], front: true }); }
+    } else if (Array.isArray(prop) && prop[0] === "item" && prop[1] === 1) {   // taking a photo: phone held up in front of the face
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.35 * T.a + 14 * u, S[1] + 0.3 * HH], [tcx + 1.05 * T.a + 10 * u, chin + 0.02 * HH]], front: true });
+    } else if (Array.isArray(prop) && prop[0] === "item") {        // a bowl (0) or a card (2) held with both hands at the chest
+      arms.length = 0;
+      for (const side of [-1, 1]) { const S = sh(side), Hd: P2 = [tcx + side * 0.36 * T.a, chin + 0.64 * HH + prop[2] * 0.08 * HH];
+        arms.push({ pts: [S, [(S[0] + Hd[0]) / 2 + side * (0.55 * T.a + 4 * u), (S[1] + Hd[1]) / 2 + 0.12 * HH], Hd], front: true }); }
     } else if (Array.isArray(prop) && prop[0] === "hammer") {
       const S = sh(1), k = clamp(prop[1], 0, 1);
       const E = lerp2([tcx + 1.1 * T.a + 10 * u, S[1] - 0.15 * HH], [tcx + 1.2 * T.a + 10 * u, S[1] + 0.3 * HH], k);
@@ -626,6 +633,20 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.stroke([[cx - 0.55 * rw, cy - 0.45 * rh], [cx + 0.55 * rw, cy + 0.45 * rh]], 3.2 * u, "#d8261f");
     p.stroke([[cx - 0.55 * rw, cy + 0.45 * rh], [cx + 0.55 * rw, cy - 0.45 * rh]], 3.2 * u, "#d8261f");
   }
+  if (Array.isArray(prop) && prop[0] === "item" && prop[1] !== 1) {
+    const cx = tcx, cy = chin + 0.6 * HH + prop[2] * 0.08 * HH;
+    if (prop[1] === 0) { // white bowl with the red rooster
+      const rw = 0.62 * T.a, rh = 0.26 * T.a;
+      p.poly([[cx - rw, cy - rh * 0.4], [cx + rw, cy - rh * 0.4], [cx + rw * 0.7, cy + rh], [cx - rw * 0.7, cy + rh]], "#fbfaf6", 2.6 * u);
+      p.poly([[cx - 0.18 * rw, cy - 0.05 * rh], [cx + 0.05 * rw, cy - 0.25 * rh], [cx + 0.2 * rw, cy + 0.15 * rh], [cx - 0.1 * rw, cy + 0.45 * rh]], "#d8261f", 0);
+      p.stroke([[cx - rw, cy - rh * 0.4], [cx + rw, cy - rh * 0.4]], 3 * u, "#3a8adf");
+    } else {             // laminated SIM card
+      const rw = 0.7 * T.a, rh = 0.46 * T.a;
+      p.poly([[cx - rw, cy - rh], [cx + rw, cy - rh], [cx + rw, cy + rh], [cx - rw, cy + rh]], "#f6e9a8", 2.4 * u);
+      p.poly([[cx - 0.85 * rw, cy - 0.7 * rh], [cx - 0.3 * rw, cy - 0.7 * rh], [cx - 0.3 * rw, cy + 0.5 * rh], [cx - 0.85 * rw, cy + 0.5 * rh]], "#9ac0e0", 1.4 * u);
+      for (let i = 0; i < 3; i++) p.stroke([[cx - 0.15 * rw, cy - 0.5 * rh + i * 0.4 * rh], [cx + 0.8 * rw, cy - 0.5 * rh + i * 0.4 * rh]], 2.2 * u, "#3a3a40");
+    }
+  }
   for (const a of arms) if (a.front) {
     drawArm(a);
     const [hx, hy] = a.pts[2];
@@ -638,8 +659,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[x0, y0], [x0 + 8 * u, y0], [x0 + 8 * u, y0 + 6 * u], [x0, y0 + 6 * u]], (i + j) % 2 ? "#d8261f" : "#fffaf0", 0); }
       p.poly([[hx - 16 * u, hy - 2 * u], [hx + 16 * u, hy - 2 * u], [hx + 16 * u, hy + 16 * u], [hx - 16 * u, hy + 16 * u]], null, 1.6 * u);
       p.dot(hx, hy, 5.5 * u);
-    } else if (Array.isArray(prop) && (prop[0] === "hold" || prop[0] === "grab")) {
+    } else if (Array.isArray(prop) && (prop[0] === "hold" || prop[0] === "grab" || prop[0] === "item")) {
       p.dot(hx, hy, 5.5 * u);
+      if (prop[0] === "item" && prop[1] === 1) {   // the phone, held up beside the face, screen toward Pak Slamet
+        p.poly([[hx - 15 * u, hy - 26 * u], [hx + 15 * u, hy - 26 * u], [hx + 15 * u, hy + 22 * u], [hx - 15 * u, hy + 22 * u]], "#2b2b30", 2.6 * u);
+        p.poly([[hx - 11 * u, hy - 21 * u], [hx + 11 * u, hy - 21 * u], [hx + 11 * u, hy + 15 * u], [hx - 11 * u, hy + 15 * u]], "#7fc4ff", 0);
+        p.dot(hx + 6 * u, hy - 15 * u, 3 * u);
+        p.ell(hx - 4 * u, hy + 28 * u, 7 * u, 6 * u, "#f0c8a0", 1.8 * u);   // fingers under the phone
+      }
     } else if (Array.isArray(prop) && prop[0] === "hammer") {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
       const Rh = (pts: P2[]) => rotPts(pts, ang, hx, hy);
