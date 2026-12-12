@@ -82,7 +82,8 @@ export const buildPlaces = (R: THREE.Group) => {
   // customer bench + two small tables
   box(o + BENCH_W.x0, 0.42, BENCH_W.z - 0.2, o + BENCH_W.x1, 0.48, BENCH_W.z + 0.2, wood);
   for (const x of [BENCH_W.x0 + 0.15, BENCH_W.x1 - 0.15]) box(o + x - 0.04, 0, BENCH_W.z - 0.15, o + x + 0.04, 0.42, BENCH_W.z + 0.15, darkWood);
-  for (const x of [-2.4, 2.4]) { box(o + x - 0.35, 0.7, 1.4, o + x + 0.35, 0.75, 2.0, wood); box(o + x - 0.04, 0, 1.66, o + x + 0.04, 0.7, 1.74, darkWood); }
+  for (const x of [-2.4, 2.4]) { box(o + x - 0.35, 0.7, 1.4, o + x + 0.35, 0.75, 2.0, wood); box(o + x - 0.04, 0, 1.66, o + x + 0.04, 0.7, 1.74, darkWood);
+    box(o + x - 0.2, 0.42, 2.15, o + x + 0.2, 0.48, 2.45, wood); for (const dx of [-0.15, 0.15]) box(o + x + dx - 0.03, 0, 2.27, o + x + dx + 0.03, 0.42, 2.33, darkWood); } // meja + bangku kecil
   // gerobak kayu + kardus + karung beras
   box(o + GEROBAK.x0, 0.4, GEROBAK.z0, o + GEROBAK.x1, 0.95, GEROBAK.z1, col("#9a6a3e"));
   box(o + GEROBAK.x0 - 0.04, 0.95, GEROBAK.z0 - 0.04, o + GEROBAK.x1 + 0.04, 1.0, GEROBAK.z1 + 0.04, darkWood);

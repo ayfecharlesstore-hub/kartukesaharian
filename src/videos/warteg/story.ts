@@ -91,7 +91,7 @@ const CAMS: Record<number, Key[]> = {
   // 11: close: two hands, a deep bow, "terima kasih, Bu"
   11: [k(1840, [H - 0.1, 1.5, 2.8], [H - 1.7, 1.4, 0.55], 30, 0.0008, { fov: 38 })],
   // 12: wide from the street: Raka jumps up, Ibu Sari holds his hand
-  12: [k(2010, [H - 4.4, 2.6, 9.2], [H - 4.4, 1.0, 1.4], 36, 0.0008, { fov: 54 })],
+  12: [k(2010, [H - 4.4, 2.6, 9.2], [H - 4.4, 1.0, 1.4], 36, 0.0008, { fov: 54 }), k(2108, [H - 3.8, 1.55, 5.2], [H - 3.75, 1.15, 2.0], 30, 0.001, { fov: 42 })],
   // 13-14: thirty years ago, same warteg by day
   13: [k(2190, [H + 1.7, 2.1, 7.6], [H + 1.7, 1.1, 0.7], 0, 0.0008, { fov: 46 })],
   14: [k(2500, [H + 2.0, 1.7, 5.2], [H + 2.0, 1.4, 0.6], 0, 0.0008, { fov: 44 })],

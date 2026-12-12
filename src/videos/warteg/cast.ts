@@ -235,10 +235,12 @@ export const REQUIRED: Record<number, string[]> = {
 export const REQ_FROM: Record<number, number> = { 1: 150, 5: 760, 9: 1600, 14: 2580, 16: 2940 };
 
 const FRONT = { side: false, mirror: false };
-type Opt = { expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number };
+type Opt = { expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number; prop?: FrontOpts["prop"]; seat?: number };
+/** sitting on a 48 cm bench: torso bottom 195 design units above the soles (hip on the seat, feet on the floor); the card stands at the front edge of the seat */
+const SEAT = 195, SEAT_DZ = 0.26;
 const put = (out: Stage, cam: CamInfo, t: number, i: number, who: string, o: Outfit, okey: string, p: V3, opt: Opt, scale = 1, noBlob = false) => {
   const fo: FrontOpts = { mode: opt.mode ?? "stand", expr: opt.expr, look: opt.look ?? 0, facing: opt.facing ?? 0, wave: opt.wave,
-    headTilt: opt.headTilt ?? 0, tilt: opt.tilt ?? 0, phase: opt.phase ?? 0, blink: lidAt(t, i), say: opt.say, shape: opt.shape };
+    headTilt: opt.headTilt ?? 0, tilt: opt.tilt ?? 0, phase: opt.phase ?? 0, blink: lidAt(t, i), say: opt.say, shape: opt.shape, prop: opt.prop, seat: opt.seat };
   const pl = person(cam, { i, o, okey }, p[0], p[1], p[2], FRONT, fo, {}, scale) as Place; pl.who = who; pl.h = (opt.mode === "sit" ? 1.25 : o.build === "kid" ? 1.4 : 1.95) * 1;
   out.places.push(pl);
   if (!noBlob) blob(out, p[0], p[1], p[2], scale);
@@ -337,8 +339,8 @@ const trackAt = (w: WP[], f: number) => {
   const e = w[w.length - 1]; return { x: e[1], z: e[2], mv: false, dx: 0, dz: 1, sp: 0 };
 };
 /** one character on a waypoint track: walks (side/front view) while moving, stands otherwise */
-const actor = (out: Stage, cam: CamInfo, f: number, i: number, who: string, o: Outfit, okey: string, w: WP[], expr: Expr, opt: Partial<Opt> = {}, y = 0, scale = 1) => {
-  const t = f / FPS, a = trackAt(w, f);
+const actor = (out: Stage, cam: CamInfo, f: number, i: number, who: string, o: Outfit, okey: string, w: WP[], expr: Expr, opt: Partial<Opt> = {}, y0: number | ((x: number, z: number) => number) = 0, scale = 1) => {
+  const t = f / FPS, a = trackAt(w, f), y = typeof y0 === "function" ? y0(a.x, a.z) : y0;
   if (a.mv) go(out, cam, t, i, who, o, okey, [a.x, y, a.z], [a.dx, a.dz], { expr, rate: Math.min(3.4, Math.max(1.4, a.sp * 0.85)), stride: a.sp > 2.6 ? 1.6 : 1.3, ph0: i * 0.17, scale });
   else put(out, cam, t, i, who, o, okey, [a.x, y, a.z], { expr, ...opt }, scale);
   return a;
@@ -349,6 +351,29 @@ const SPEECH = { raka: [[786, 900]], sari: [[1027, 1088]], darma: [[1946, 1992]]
 const talk = (who: string, f: number) => { for (const [a, b] of SPEECH[who] ?? []) if (f >= a && f < b) return speak(f); return {}; };
 const ex = (f: number, steps: [number, Expr][]): Expr => { let e = steps[0][1]; for (const [s, x] of steps) if (f >= s - 2) e = x; return e; };
 
+/** canvas point for a hand that must land on world point m (x, z) at 0.92 m height, for a front-facing card standing at c (x, z) */
+const grab = (cam: CamInfo, c: [number, number], m: [number, number]): FrontOpts["prop"] => {
+  const off = (m[0] - c[0]) * cam.right.x + (m[1] - c[1]) * cam.right.z;
+  return ["grab", Math.round(300 + off / SU), Math.round(975 - 0.92 / SU)];
+};
+/** world point q seen through the camera, expressed on the canvas of a front card standing at c (x, z) */
+const onCard = (cam: CamInfo, c: [number, number], q: [number, number, number]): [number, number] => {
+  const P = cam.pos, nx = P.x - c[0], nz = P.z - c[1], nl = Math.hypot(nx, nz) || 1;
+  const dx = q[0] - P.x, dy = q[1] - P.y, dz = q[2] - P.z;
+  const t = ((c[0] - P.x) * nx + (c[1] - P.z) * nz) / (dx * nx + dz * nz || 1e-6);
+  const X = P.x + t * dx, Y = P.y + t * dy, Z = P.z + t * dz;
+  const lat = (X - c[0]) * cam.right.x + (Z - c[1]) * cam.right.z;
+  return [Math.round(300 + lat / SU), Math.round(975 - Y / SU)];
+};
+/** Pak Darma takes the bungkus off the etalase: hands reach it (1784-1796), lift it to the chest (1796-1812), then hold (bow lowers it) */
+const take = (cam: CamInfo, f: number, c: [number, number], bow: number): FrontOpts["prop"] => {
+  if (f >= 1812) return ["hold", bow];
+  const [ex, ey] = onCard(cam, c, [PLACE.pasar + BUNGKUS[0], BUNGKUS[1], BUNGKUS[2]]);
+  if (f < 1796) { const r = clamp01((f - 1784) / 10); return ["hold", 0, 1 - r, ex, ey, 0]; }
+  return ["hold", 0, clamp01((f - 1796) / 16), ex, ey, 1];
+};
+/** the floor behind the etalase is raised 30 cm (so Ibu Sari's hands work above the counter); ramps down at the west gap */
+const BEHIND = (x: number, z: number) => (z < -0.8 ? 0.3 * clamp01((x - PLACE.pasar + 2.65) / 0.3) : 0);
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1], t = f / FPS;
@@ -366,8 +391,8 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   if (s.day === 1) {
     // ---- malam pertama: Ibu Sari menyisihkan satu bungkus di ujung etalase ----
     const a = actor(out, cam, f, 1, "sari", SARI, "sari", [[0, H + 1.0, -1.6], [100, H + 1.0, -1.6], [128, H - 1.6, -1.25], [205, H - 1.6, -1.25], [240, H + 0.5, -1.35]],
-      ex(f, [[0, "neutral"], [150, "smile_closed"], [383, "smile"]]), { look: 1, ...wob(1) });
-    if (f < 140) prop("bk", bungkus(0), a.x + 0.3, 1.05, a.z + 0.1, 0.38, 0.38); else onEtalase();
+      ex(f, [[0, "neutral"], [150, "smile_closed"], [383, "smile"]]), { look: 1, ...wob(1) }, BEHIND);
+    if (f < 140) prop("bk", bungkus(0), a.x + 0.3, 1.35, a.z + 0.1, 0.38, 0.38); else onEtalase();
     actor(out, cam, f, 5, "wati", WATI, "wati", [[0, H + 5.4, -1.2], [240, H + 5.4, -1.2], [300, H + 5.6, 2.0], [440, H + 16, 2.2]], ex(f, [[0, "smile_closed"]]), { look: -1, ...wob(5) });
     put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: "smile_closed", look: -1, ...wob(7) });
     actor(out, cam, f, 8, "warga", WARGA(0), "w0", [[0, H - 22, 4.2], [440, H + 14, 4.4]], "neutral");
@@ -375,19 +400,20 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     front(out, id, f, "satu", oneCard("BUNGKUS", "#b8864e"), 113, 200);
   } else if (s.day === 2) {
     // ---- pagi: bungkus hilang; Raka curiga; Ibu Sari mengelap etalase ----
-    put(out, cam, t, 1, "sari", SARI, "sari", [H + 0.8, 0, -1.25], { expr: ex(f, [[0, "neutral"], [962, "smile_closed"], [996, "smile"], [1027, "smile_closed"]]), look: 1, ...wob(1), ...talk("sari", f) });
-    if (f >= 955) prop("lap", lap, H + 0.8 + 0.28 * Math.sin(f * 0.25), 1.16, -0.25, 0.36, 0.28);
+    put(out, cam, t, 1, "sari", SARI, "sari", [H + 0.8, 0.3, -0.95], { expr: ex(f, [[0, "neutral"], [962, "smile_closed"], [996, "smile"], [1027, "smile_closed"]]), look: 1, ...wob(1), ...talk("sari", f),
+      prop: f >= 958 ? ["wipe", Math.round(((f - 958) / 24) * 8) / 8 % 1] : null });
+    void lap;
     actor(out, cam, f, 2, "raka", RAKA, "raka", [[440, H - 6, 1.9], [690, H - 6, 1.9], [760, H + 0.85, 0.55]],
       ex(f, [[0, "neutral"], [711, "stern"], [834, "nervous"], [891, "stern"], [1027, "nervous"]]), { look: -1, ...wob(2), ...talk("raka", f) });
     put(out, cam, t, 5, "wati", WATI, "wati", [H + 5.4, 0, -1.2], { expr: "smile", look: -1, ...wob(5) });
     put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: "grin", look: -1, ...wob(7) });
-    put(out, cam, t, 8, "warga", WARGA(2), "w2", [H - 2.4, 0, 2.35], { expr: "smile_closed", mode: "sit", look: 1, ...wob(8) });
+    put(out, cam, t, 8, "warga", WARGA(2), "w2", [H - 2.4, 0, 2.55], { expr: "smile_closed", mode: "sit", seat: SEAT, look: 1, ...wob(8) });
     actor(out, cam, f, 9, "warga", WARGA(0), "w0", [[440, H + 18, 7.6], [1110, H - 20, 7.4]], "neutral");
   } else if (s.day === 4) {
     // ---- tiga puluh tahun lalu, siang: Sari muda makan, Darma muda membayar diam-diam ----
     const sm = trackAt([[2190, H + 0.9, 1.25], [2520, H + 0.9, 1.25], [2575, H + 1.85, 0.8]], f);
-    if (f < 2520) { put(out, cam, t, 1, "sari", SARI_MUDA, "sarimuda", [sm.x, 0, sm.z], { expr: ex(f, [[0, "smile_closed"], [2297, "nervous"]]), mode: "sit", look: 1, ...wob(1) });
-      prop("piring", piring, sm.x + 0.05, 0.62, sm.z + 0.35, 0.5, 0.5); }
+    if (f < 2520) { put(out, cam, t, 1, "sari", SARI_MUDA, "sarimuda", [sm.x, 0, sm.z + SEAT_DZ], { expr: ex(f, [[0, "smile_closed"], [2297, "nervous"]]), mode: "sit", seat: SEAT, look: 1, ...wob(1) });
+      prop("piring", piring, sm.x + 0.05, 0.72, sm.z + SEAT_DZ + 0.22, 0.5, 0.5); }
     else actor(out, cam, f, 1, "sari", SARI_MUDA, "sarimuda", [[2520, H + 0.9, 1.25], [2575, H + 1.85, 0.8]], ex(f, [[0, "nervous"], [2627, "smile"]]), { look: 1, ...wob(1) });
     if (f >= 2580 && f < 2700) prop("uang", uang, H + 2.05, 1.05, 0.85, 0.36, 0.36);
     put(out, cam, t, 3, "darma", DARMA_MUDA, "darmamuda", [H + KASIR.x + 0.05, 0, 0.28],
@@ -401,12 +427,12 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     if (f < 2040) {
       put(out, cam, t, 2, "raka", RAKA, "raka", [H - 5.9, 0, 2.2], { expr: ex(f, [[0, "stern"], [1295, "neutral"], [1709, "shock"], [1790, "stern"]]), mode: "sit", look: 1, ...wob(2) });
       prop("senter", senter(f > 1600), H - 5.45, 0.5, 2.35, 0.36, 0.36);
-    } else if (f < 2710) actor(out, cam, f, 2, "raka", RAKA, "raka", [[2040, H - 5.9, 2.2], [2085, H - 4.0, 2.0]], ex(f, [[0, "stern"], [2134, "nervous"]]), { look: 1, ...wob(2) });
+    } else if (f < 2710) actor(out, cam, f, 2, "raka", RAKA, "raka", [[2040, H - 5.9, 2.2], [2085, H - 4.0, 1.95]], ex(f, [[0, "stern"], [2134, "nervous"]]), { look: 1, ...wob(2), prop: f >= 2131 ? grab(cam, [H - 4.0, 1.95], [H - 3.76, 2.01]) : null });
     else put(out, cam, t, 2, "raka", RAKA, "raka", [H - 3.8, 0, 1.95], { expr: ex(f, [[0, "nervous"], [3120, "relief_open"], [3330, "smile_closed"]]), look: 1, ...wob(2) });
-    if (f < 2710) actor(out, cam, f, 1, "sari", SARI, "sari", [[1110, H + 0.4, -1.3], [1990, H + 0.4, -1.3], [2012, H - 2.55, -1.3], [2045, H - 2.6, 0.45], [2125, H - 3.3, 1.65]],
-      ex(f, [[0, "smile_closed"], [2113, "neutral"], [2134, "smile_closed"]]), { look: -1, ...wob(1) });
+    if (f < 2710) actor(out, cam, f, 1, "sari", SARI, "sari", [[1110, H + 0.4, -1.3], [1990, H + 0.4, -1.3], [2012, H - 2.55, -1.3], [2045, H - 2.6, 0.45], [2125, H - 3.5, 2.08]],
+      ex(f, [[0, "smile_closed"], [2113, "neutral"], [2134, "smile_closed"]]), { look: -1, ...wob(1), prop: f >= 2131 ? grab(cam, [H - 3.5, 2.08], [H - 3.76, 2.01]) : null }, BEHIND);
     else put(out, cam, t, 1, "sari", SARI, "sari", [H - 3.05, 0, 1.6], { expr: ex(f, [[0, "smile_closed"], [3212, "smile"]]), look: 1, ...wob(1) });
-    if (f < 1795) onEtalase();
+    if (f < 1796) onEtalase();
     // Pak Darma: from the pos down the alley, takes the bungkus with both hands, bows, then to the bench by the gate
     const dw: WP[] = [[1110, H - 16.9, -1.0], [1400, H - 16.9, -1.0], [1430, H - 15.2, -1.0], [1700, H - 5.2, -1.0], [1735, H - 3.6, -0.4], [1755, H - 3.0, 0.55], [1790, H - 1.75, 0.62],
       [2000, H - 1.75, 0.62], [2090, H + 3.6, 0.7], [2290, H + 8.6, 1.0], [2330, H + 9.6, BENCH_G.z]];
@@ -414,14 +440,15 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     const d = trackAt(dw, f), bow = f >= 1856 && f < 1905 ? 1 : 0;
     const dex = ex(f, [[0, "smile_closed"], [1790, "smile_closed"], [1856, "relief"], [1946, "smile_closed"], [2924, "smile"], [2993, "smile_closed"]]);
     if (d.mv) go(out, cam, t, 3, "darma", DARMA, "darma", [d.x, 0, d.z], [d.dx, d.dz], { expr: dex, rate: 1.5, stride: 0.9 });
-    else put(out, cam, t, 3, "darma", DARMA, "darma", [d.x, 0, sit ? BENCH_G.z : d.z], { expr: dex, mode: sit ? "sit" : "stand", look: sit ? 1 : 0, headTilt: bow ? 14 : f > 2940 && f < 2990 ? -6 : sw(3), ...talk("darma", f) });
-    if (f >= 1795 && f < 2330) prop("bk", bungkus(0), d.x, bow ? 0.95 : 1.05, d.z + 0.25, 0.4, 0.4);
-    else if (f >= 2330 && f < 2924) prop("bk", bungkus(0), H + 9.6, 0.62, BENCH_G.z + 0.3, 0.4, 0.4);
-    else if (f >= 2924) prop(f < 2993 ? "bko" : "bkh", bungkus(f < 2993 ? 1 : 2), H + 9.6, 0.62, BENCH_G.z + 0.3, 0.5, 0.5);
+    else put(out, cam, t, 3, "darma", DARMA, "darma", [d.x, 0, sit ? BENCH_G.z + SEAT_DZ : d.z], { expr: dex, mode: sit ? "sit" : "stand", seat: sit ? SEAT : undefined, look: sit ? 1 : 0,
+      headTilt: bow ? 14 : f > 2940 && f < 2990 ? -6 : sw(3), ...talk("darma", f), prop: !sit && f >= 1784 ? take(cam, f, [d.x, d.z], bow) : null });
+    if (f >= 1795 && f < 2330 && d.mv) prop("bk", bungkus(0), d.x, 1.05, d.z + 0.25, 0.4, 0.4);
+    else if (f >= 2330 && f < 2924) prop("bk", bungkus(0), H + 9.6, 0.66, BENCH_G.z + SEAT_DZ + 0.2, 0.4, 0.4);
+    else if (f >= 2924) prop(f < 2993 ? "bko" : "bkh", bungkus(f < 2993 ? 1 : 2), H + 9.6, 0.66, BENCH_G.z + SEAT_DZ + 0.2, 0.5, 0.5);
     // anak penjual koran, asleep on the bench; receives half
-    put(out, cam, t, 4, "anak", ANAK, "anak", [H + 10.55, 0, BENCH_G.z], { expr: f < 3029 ? "relief" : "smile_closed", mode: "sit", look: -1, headTilt: f < 3029 ? 16 : 4 });
-    prop("tas", tas, H + 11.1, 0.62, BENCH_G.z + 0.05, 0.38, 0.38);
-    if (f >= 2993) prop("half", bungkus(2), H + 10.4, 0.62, BENCH_G.z + 0.32, 0.36, 0.36);
+    put(out, cam, t, 4, "anak", ANAK, "anak", [H + 10.55, 0, BENCH_G.z + SEAT_DZ], { expr: f < 3029 ? "relief" : "smile_closed", mode: "sit", seat: SEAT, look: -1, headTilt: f < 3029 ? 16 : 4 });
+    prop("tas", tas, H + 11.15, 0.66, BENCH_G.z + 0.05, 0.38, 0.38);
+    if (f >= 2993) prop("half", bungkus(2), H + 10.4, 0.66, BENCH_G.z + SEAT_DZ + 0.2, 0.36, 0.36);
     // Pak Haji Rahman passes along the street and nods; Dimas at the parking lot
     if (f >= 2710) actor(out, cam, f, 6, "haji", HAJI, "haji", [[2710, H + 22, 3.2], [3300, H - 2, 3.2]], ex(f, [[0, "smile_closed"]]), { look: -1, headTilt: 10 });
     put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: f > 3120 ? "smile" : "neutral", look: -1, ...wob(7) });
