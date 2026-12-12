@@ -12,7 +12,7 @@ export type LightPreset = {
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
 };
-export type LName = "day" | "golden" | "rain" | "dusk";
+export type LName = "day" | "golden" | "rain" | "dusk" | "night";
 export const LIGHTS: Record<LName, LightPreset> = {
   day: {
     az: 75, el: 48,
@@ -48,6 +48,15 @@ export const LIGHTS: Record<LName, LightPreset> = {
     blob: [0.62, 0.6, 0.72], actorShadow: false,
     top: "#3e4566", hor: "#a8889a", skyCurve: [0.0, 0.5, 0.6], fog: "#7f7590", fogNear: 18, fogFar: 200, sunDisc: "#000000",
     sunCol: "#ffcfa8", sunI: 1.8, sky: "#8a8aa8", ground: "#5a5060", hemiI: 0.7,
+    bias: -0.00025, normalBias: 0.015,
+  },
+  night: { // pasar malam: warm lamp light from above-front, deep blue shadows, dark navy sky
+    az: 30, el: 52,
+    lit: [0.66, 0.56, 0.44], shade: [0.15, 0.16, 0.29], lift: [0.03, 0.035, 0.08], lambert: 0.35, sideK: 0.85, term: 0.3,
+    charTint: [0.92, 0.8, 0.66], charShade: 0.84, charGrad: 0.1, bodyGrad: 0.22, sideTint: [0.8, 0.8, 0.95],
+    blob: [0.5, 0.48, 0.62], actorShadow: false,
+    top: "#0e1430", hor: "#2c3460", skyCurve: [0.0, 0.5, 0.6], fog: "#1e2448", fogNear: 16, fogFar: 140, sunDisc: "#000000",
+    sunCol: "#ffd9a0", sunI: 1.2, sky: "#30386a", ground: "#2a2430", hemiI: 0.4,
     bias: -0.00025, normalBias: 0.015,
   },
 };
@@ -90,6 +99,13 @@ export const LOOK: Record<LName, WorldLook> = {
     sky: { c: ["#c89a8a", "#a07e90", "#6e6688", "#4e4f72", "#363b5c"], e: [0, 4, 10, 20, 40] },
     water: { near: "#3a3a5a", mid: "#4a4a6a", far: "#8a7a8a", crest: "#b8a0a8", trough: "#26263e", glint: "#ffd8b8", shade: [0.5, 0.5, 0.7] },
     cloud: { lit: "#9a8aa0", mid: "#6e6a86", shade: "#4a4a66" },
+    bounce: [0.02, 0.01, 0.0],
+    sat: 0.95,
+  },
+  night: {
+    sky: { c: ["#2c3460", "#232a52", "#1a2044", "#141936", "#0e1430"], e: [0, 4, 10, 20, 40] },
+    water: { near: "#1e2a48", mid: "#1a2440", far: "#2a3458", crest: "#8a90b8", trough: "#0e1428", glint: "#ffd890", shade: [0.4, 0.42, 0.6] },
+    cloud: { lit: "#3a4270", mid: "#2a3058", shade: "#1c2244" },
     bounce: [0.02, 0.01, 0.0],
     sat: 0.95,
   },

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { SHOTS, camAt, blends } from "./story";
 import { stage, REQUIRED, REQ_FROM } from "./cast";
 import { PLACE } from "./story";
-import { WALLS_HALTE, WALLS_GANG } from "./layout";
+import { WALLS, SLABS } from "./layout";
 
 const SAFE = { left: -0.92, right: 0.84, top: 0.84, bottom: -0.5 };   // NDC; Shorts safe zone: top 8 %, right 16 %, bottom 25 %, left 4 %
 export const runCheck = () => {
@@ -23,12 +23,9 @@ export const runCheck = () => {
         if (Math.hypot(dx, dz) < 0.9 && cy > p.y - 0.2 && cy < p.y + h + 0.3) { pathBad = `f${f} lensa menembus ${p.who ?? "tokoh"}`; break; }
       }
       const lx = cx - oc;
-      if (!pathBad) for (const [n, x0, x1, z0, z1, h] of s.place === "halte" ? WALLS_HALTE : WALLS_GANG) {
+      if (!pathBad) for (const [n, x0, x1, z0, z1, h] of WALLS) {
         if (lx > x0 - 0.15 && lx < x1 + 0.15 && cz > z0 - 0.15 && cz < z1 + 0.15 && cy < h + 0.1) { pathBad = `f${f} lensa menembus ${n}`; break; }
       }
-      const SLABS: [string, number, number, number, number, number, number][] = s.place === "halte"
-        ? [["atap halte", -3.5, 3.5, -2.7, 0.8, 2.5, 2.9], ["tenda warung", 5.5, 10.1, -2.9, 1.1, 2.25, 2.55], ["terpal ojek", -9.7, -5.5, -1.5, 2.3, 2.2, 2.5]]
-        : [["atap teras", 3.9, 12.5, -3.7, -0.9, 2.65, 2.95]];
       if (!pathBad) for (const [n, x0, x1, z0, z1, y0, y1] of SLABS) if (lx > x0 && lx < x1 && cz > z0 && cz < z1 && cy > y0 && cy < y1) { pathBad = `f${f} lensa menembus ${n}`; break; }
       if (!pathBad && cy < 0.2) pathBad = `f${f} lensa di bawah tanah`;
     }

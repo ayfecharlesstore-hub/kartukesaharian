@@ -166,13 +166,17 @@ export const GRADE_GOLDEN2: GradeParams = {
   tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
   vig: [0.2, 0.4],
 };
-export const GRADES: Record<"day" | "golden" | "rain" | "dusk", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, rain: GRADE_DAY2, dusk: GRADE_GOLDEN2 };
+export const GRADES: Record<"day" | "golden" | "rain" | "dusk" | "night", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, rain: GRADE_DAY2, dusk: GRADE_GOLDEN2, night: GRADE_GOLDEN2 };
+/** flashback (light "golden" in this short): faded sepia memory */
+export const GRADE_SEPIA: GradeParams = { ky: [0.06, 0.2, 0.4, 0.66, 0.86, 0.95, 1], sat: [0.35, 0.4, 0.45], tintS: [-0.07, 0.045], tintM: [-0.09, 0.055], tintH: [-0.05, 0.03], vig: [0.4, 0.35] };
+GRADES.golden = GRADE_SEPIA;
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<"day" | "golden" | "rain" | "dusk", number> = { day: 1, golden: 1, rain: 0.55, dusk: 0.45 };
+export const GRADE_STRENGTH: Record<"day" | "golden" | "rain" | "dusk" | "night", number> = { day: 1, golden: 1, rain: 0.55, dusk: 0.45, night: 0.35 };
+GRADE_STRENGTH.golden = 1;
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
-export function gradeFor(fx: GradeEffect, light: "day" | "golden" | "rain" | "dusk") {
+export function gradeFor(fx: GradeEffect, light: "day" | "golden" | "rain" | "dusk" | "night") {
   const tag = fx as unknown as { _light?: string };
   if (tag._light !== light) { fx.set(GRADES[light]); tag._light = light; }
   fx.amount = GRADE_STRENGTH[light];

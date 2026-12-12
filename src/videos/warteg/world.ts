@@ -8,16 +8,13 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { FPS, SHOTS, camAt, ShotDef } from "./story";
-import { buildPlaces } from "./places";
-import { HALTE, WARUNG } from "./layout";
+import { buildPlaces, NIGHT } from "./places";
 
 const RAIN_N = 5200, RAIN_R = 14, RAIN_H = 12, RAIN_V = 10.5, RAIN_L = 0.42;
 const rr = (i: number, s: number) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
 const wrap = (v: number, m: number) => ((v % m) + m) % m;
 /** roofs that keep the rain off: [x0, x1, z0, z1, y] in world coordinates (halte place at x = 0) */
-const DRY: [number, number, number, number, number][] = [
-  [HALTE.x0 - 0.25, HALTE.x1 + 0.25, HALTE.z0 - 0.15, HALTE.z1 + 0.25, HALTE.roofY + 0.16], [WARUNG.x0 - 0.2, WARUNG.x1 + 0.2, WARUNG.z0, WARUNG.z1 + 0.9, WARUNG.awning + 0.1],
-  [-9.6, -5.6, -1.4, 2.2, 2.38]];
+const DRY: [number, number, number, number, number][] = [];
 
 export const loadKit = (): Promise<Kit> => Promise.resolve({});
 const SUN_SHOT: Record<number, { az?: number; el?: number }> = {};
@@ -48,7 +45,7 @@ export class World {
   private fog = new THREE.Fog("#bccbec", 25, 420);
   private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
   private sunCache = new Map<number, THREE.Vector3>();
-  private cloudMaps: Record<"day" | "golden" | "rain" | "dusk", THREE.Texture[]>;
+  private cloudMaps: Record<"day" | "golden" | "rain" | "dusk" | "night", THREE.Texture[]>;
   private clouds: THREE.Mesh[] = [];
   private frustum = new THREE.Frustum();
   private rain: THREE.Mesh; private rainPos: Float32Array;
@@ -87,7 +84,7 @@ export class World {
     this.fill = new THREE.DirectionalLight("#9fb8ff", 0.35);
     R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
     this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)),
-      rain: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.rain.cloud)), dusk: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dusk.cloud)) };
+      rain: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.rain.cloud)), dusk: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dusk.cloud)), night: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.night.cloud)) };
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + 0.3, d = 620 + (i % 3) * 60;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }));
@@ -196,6 +193,7 @@ export class World {
       mat.map = this.cloudMaps[s.light][i % 4];
     }
     this.updateRain(!!s.rain, t, cam);
+    for (const m of NIGHT) m.visible = s.light === "night";
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, f, { pos: cam.position, right });

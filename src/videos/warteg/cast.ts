@@ -4,9 +4,10 @@ import {
   Pen, bodyFront, bodySide, fxContact, fxShadow, fxPuff, soldier, townsfolk,
   Outfit, Expr, FrontOpts, SideOpts, SKINS,
 } from "./toon";
-import TALK from "../../../stories/payung/audio/talk.json";
+import TALK from "../../../stories/warteg/audio/talk.json";
 import { FPS, SHOTS, PLACE, V3, smooth, clamp01, camAt } from "./story";
-import { SLOT, OJEK, WARUNG, TERAS } from "./layout";
+import { BUNGKUS, KASIR, BENCH_G } from "./layout";
+import { LAMPS } from "./places";
 import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -124,7 +125,7 @@ const tier = (d: number): [number, number, number] =>
 // ---------------- light ----------------
 const SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
 const tmp = new THREE.Vector3();
-let LNAME: "day" | "golden" | "rain" | "dusk" = "day";
+let LNAME: "day" | "golden" | "rain" | "dusk" | "night" = "day";
 const sunOf = (root: THREE.Object3D) => {
   let s: THREE.DirectionalLight | null = null;
   root.traverse((o) => { if (!s && o instanceof THREE.DirectionalLight && o.castShadow) s = o; });
@@ -194,7 +195,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
 /** ground shadow under a standing / sitting card (review rounds 2-4), multiply, blue-violet: a TIGHT contact pool right under
  *  the feet (~.5 on screen at the core) so nobody floats, plus by day (cards cast no real shadow) a lighter soft tail
  *  stretched AWAY from the sun, length ~1.6 m / tan(sun elevation), capped. Golden: world.ts casts real card shadows. */
-const CONTACT: Record<"day" | "golden" | "rain" | "dusk", [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], rain: [0.3, 0.32, 0.4], dusk: [0.26, 0.25, 0.38] };
+const CONTACT: Record<"day" | "golden" | "rain" | "dusk" | "night", [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], rain: [0.3, 0.32, 0.4], dusk: [0.26, 0.25, 0.38], night: [0.16, 0.15, 0.26] };
 const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
@@ -215,18 +216,23 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 
 export type Stage = { places: Place[]; fx: FxPlace[] };
 // ---------------- tokoh ----------------
-const AKU: Outfit = { jacket: "#7a808c", pants: "#34466a", boots: "#2a1d16", hat: "hair", hair: "#1e1a1c", skin: SKINS[3] };
-const NEK: Outfit = { jacket: "#b9824a", dress: "#7a4a2a", pants: "#5a3b2a", boots: "#3a2a20", hat: "kerudung", cap: "#8a5a3a", skin: SKINS[1] };
-const RATNA: Outfit = { jacket: "#e07aa0", dress: "#e07aa0", pants: "#6a3a52", boots: "#5a3b2a", hat: "hair", hair: "#2a1d16", skin: SKINS[2], build: "stout" };
-const DARTO: Outfit = { jacket: "#2f8a4a", pants: "#3d4440", boots: "#2a1d16", hat: "cap", cap: "#1f6a3a", moustache: "#2a1d16", skin: SKINS[3], buttons: "#e8c45a" };
-const DIMAS: Outfit = { jacket: "#f4f1ea", pants: "#c0302a", boots: "#2a1d16", hat: "hair", hair: "#1e1a1c", build: "kid", skin: SKINS[2], buttons: "#d8392f" };
-const KID = (v: number): Outfit => ({ jacket: "#f4f1ea", pants: "#c0302a", boots: "#2a1d16", hat: v ? "kerudung" : "cap", cap: v ? "#f4f1ea" : "#c0302a", build: "kid", skin: SKINS[(v + 1) % 4], dress: v ? "#c0302a" : undefined });
-/** every name a shot must show (check_frames.mjs projects these through the camera); FROM = only from that frame on */
+const SARI: Outfit = { jacket: "#efe1c2", dress: "#2f5a3a", pants: "#2f5a3a", boots: "#3a2a20", hat: "kerudung", cap: "#d2b48a", skin: SKINS[1], build: "stout" };
+const SARI_MUDA: Outfit = { ...SARI, build: undefined };
+const RAKA: Outfit = { jacket: "#1f3a6a", pants: "#7a5a3a", boots: "#1e1a1c", hat: "hair", hair: "#1e1a1c", skin: SKINS[2] };
+const DARMA: Outfit = { jacket: "#9a7e5a", pants: "#7a6448", boots: "#1e1a1c", hat: "cap", cap: "#6a5236", moustache: "#e8e4dc", skin: SKINS[2], buttons: "#e8c45a" };
+const DARMA_MUDA: Outfit = { ...DARMA, jacket: "#7a5a2e", pants: "#5a4428", cap: "#4a3418", moustache: "#1e1a1c" };
+const ANAK: Outfit = { jacket: "#e8d070", pants: "#8a8e98", boots: "#3a2a20", hat: "hair", hair: "#1e1a1c", build: "kid", skin: SKINS[3] };
+const WATI: Outfit = { jacket: "#f0a0b8", dress: "#f6c8d6", pants: "#6a3a52", boots: "#5a3b2a", hat: "hair", hair: "#2a1d16", skin: SKINS[2], build: "stout" };
+const HAJI: Outfit = { jacket: "#f4f1ea", dress: "#3d6a5a", pants: "#3d6a5a", boots: "#3a2a20", hat: "peci", cap: "#f4f1ea", moustache: "#d8d4cc", skin: SKINS[1] };
+const DIMAS: Outfit = { jacket: "#f07a2a", pants: "#3d4440", boots: "#1e1a1c", hat: "cap", cap: "#1e1a1c", skin: SKINS[3] };
+const MBOK: Outfit = { jacket: "#c8a06a", dress: "#8a5a3a", pants: "#5a3b2a", boots: "#3a2a20", hat: "kerudung", cap: "#8a5a3a", skin: SKINS[2], build: "stout" };
+const WARGA = (v: number): Outfit => ({ jacket: ["#3d6a8a", "#8a4a3a", "#5a8a3a"][v % 3], pants: "#3d4440", boots: "#2a1d16", hat: v % 2 ? "cap" : "hair", cap: "#3d4466", hair: "#1e1a1c", skin: SKINS[v % 4] });
+/** every name a shot must show (check_frames.mjs projects these through the camera); REQ_FROM = only from that frame on */
 export const REQUIRED: Record<number, string[]> = {
-  4: ["dimas"], 5: ["ratna"], 6: ["ratna"], 7: ["darto"], 9: ["aku"], 10: ["aku"], 11: ["nek"], 12: ["nek", "aku"], 13: ["aku"],
-  14: ["aku", "nek"], 16: ["nek"], 18: ["aku", "nek"],
+  1: ["sari"], 5: ["raka"], 6: ["sari"], 7: ["raka"], 9: ["darma"], 10: ["darma"], 11: ["darma"], 12: ["raka", "sari"],
+  13: ["sari", "darma"], 14: ["sari", "darma"], 15: ["raka"], 16: ["darma", "anak"],
 };
-export const REQ_FROM: Record<number, number> = { 11: 1240, 13: 1420, 18: 2100 };
+export const REQ_FROM: Record<number, number> = { 1: 150, 5: 760, 9: 1600, 14: 2580, 16: 2940 };
 
 const FRONT = { side: false, mirror: false };
 type Opt = { expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number };
@@ -254,19 +260,27 @@ const card = (out: Stage, key: string, cw: number, ch: number, draw: (p: Pen) =>
 const pop = (f: number, f0: number, n = 7) => { const u = clamp01((f - f0) / n); return u < 1 ? Math.max(0.05, 1.18 * Math.sin(u * Math.PI * 0.5)) : 1; };
 
 // ---------------- kartu efek (benda) ----------------
-/** closed umbrella leaning on the bench (handle up) */
-const umbClosed = (c: string, patched = false) => (p: Pen) => {
-  p.poly([[128, 60], [150, 70], [168, 210], [150, 440], [128, 470], [106, 440], [88, 210], [106, 70]], c, 7);
-  p.stroke([[112, 120], [124, 440]], 4, "rgba(36,23,38,0.5)"); p.stroke([[146, 120], [134, 440]], 4, "rgba(36,23,38,0.5)");
-  p.line([[128, 60], [128, 22], [150, 6], [170, 22]], "#5a3a26", 10);
-  if (patched) p.poly([[100, 250], [140, 244], [144, 286], [104, 292]], "#e8e2d0", 5);
+const bungkus = (open = 0) => (p: Pen) => { const g = p.g;
+  if (open) { g.fillStyle = "#c89a5a"; g.beginPath(); g.ellipse(128, 150, 110, 52, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 7; g.strokeStyle = INKC; g.stroke();
+    g.fillStyle = "#fffaf0"; g.beginPath(); g.ellipse(open > 1 ? 110 : 128, 136, open > 1 ? 50 : 76, 34, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = "#c8602a"; g.beginPath(); g.ellipse(170, 150, 24, 14, 0, 0, Math.PI * 2); g.fill(); g.stroke(); return; }
+  g.fillStyle = "#b8864e"; g.beginPath(); g.moveTo(28, 150); g.lineTo(128, 86); g.lineTo(228, 150); g.lineTo(128, 212); g.closePath(); g.fill(); g.lineWidth = 8; g.strokeStyle = INKC; g.stroke();
+  g.lineWidth = 3; g.beginPath(); g.moveTo(78, 118); g.lineTo(178, 182); g.stroke();
+  g.strokeStyle = "#d8261f"; g.lineWidth = 10; g.beginPath(); g.moveTo(70, 178); g.lineTo(186, 120); g.stroke(); g.beginPath(); g.moveTo(70, 122); g.lineTo(186, 180); g.stroke();
 };
-/** open umbrella held overhead (seen from the side) */
-const umbOpen = (c: string) => (p: Pen) => {
-  p.poly([[20, 150], [60, 80], [128, 52], [196, 80], [236, 150], [200, 140], [164, 152], [128, 140], [92, 152], [56, 140]], c, 7);
-  p.stroke([[128, 52], [128, 40]], 6);
-  p.line([[128, 140], [128, 250], [140, 262]], "#5a3a26", 8);
-};
+const lap = (p: Pen) => { const g = p.g; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { g.fillStyle = (i + j) % 2 ? "#d8261f" : "#fffaf0"; g.fillRect(48 + i * 26, 70 + j * 20, 26, 20); }
+  g.lineWidth = 6; g.strokeStyle = INKC; g.strokeRect(48, 70, 156, 120); };
+const senter = (on: boolean) => (p: Pen) => { const g = p.g;
+  if (on) { const gr = g.createLinearGradient(110, 128, 250, 128); gr.addColorStop(0, "rgba(255,240,170,0.75)"); gr.addColorStop(1, "rgba(255,240,170,0)"); g.fillStyle = gr; g.beginPath(); g.moveTo(110, 120); g.lineTo(256, 60); g.lineTo(256, 196); g.lineTo(110, 136); g.closePath(); g.fill(); }
+  g.fillStyle = "#2b2b30"; g.fillRect(20, 116, 92, 24); g.fillStyle = "#f0c43a"; g.fillRect(104, 110, 14, 36); g.lineWidth = 5; g.strokeStyle = INKC; g.strokeRect(20, 116, 92, 24); };
+const piring = (p: Pen) => { const g = p.g; g.fillStyle = "#f4f6f8"; g.beginPath(); g.ellipse(128, 150, 112, 46, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 7; g.strokeStyle = INKC; g.stroke();
+  g.fillStyle = "#fffaf0"; g.beginPath(); g.ellipse(110, 138, 60, 28, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#5a8a3a"; g.beginPath(); g.ellipse(170, 146, 30, 16, 0, 0, Math.PI * 2); g.fill(); };
+const uang = (p: Pen) => { const g = p.g; g.fillStyle = "#7ac08a"; g.fillRect(40, 90, 176, 84); g.lineWidth = 6; g.strokeStyle = INKC; g.strokeRect(40, 90, 176, 84);
+  g.beginPath(); g.arc(128, 132, 24, 0, Math.PI * 2); g.stroke(); };
+const tas = (p: Pen) => { const g = p.g; g.fillStyle = "#8a6a4a"; g.fillRect(50, 110, 156, 110); g.lineWidth = 7; g.strokeStyle = INKC; g.strokeRect(50, 110, 156, 110);
+  g.fillStyle = "#f4f1ea"; g.fillRect(70, 70, 116, 60); g.strokeRect(70, 70, 116, 60); for (let i = 0; i < 4; i++) { g.fillStyle = INKC; g.fillRect(82, 82 + i * 11, 90 - i * 10, 4); } };
+const halo = (p: Pen) => { const g = p.g; const gr = g.createRadialGradient(128, 128, 4, 128, 128, 124);
+  gr.addColorStop(0, "rgba(255,236,170,0.95)"); gr.addColorStop(0.25, "rgba(255,210,120,0.45)"); gr.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); };
 // ---------------- kartu bantu (angka & waktu): billboard in front of the lens, upper frame, inside the Shorts safe zone ----------------
 const INKC = "#241726";
 const paper = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill: string) => {
@@ -278,39 +292,25 @@ const txt = (g: CanvasRenderingContext2D, s: string, x: number, y: number, px: n
   g.font = `bold ${px}px 'DejaVu Sans', 'Arial Black', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
   g.lineWidth = px * 0.16; g.strokeStyle = "#fffaf0"; g.lineJoin = "round"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y);
 };
-const calendarCard = (p: Pen) => { const g = p.g;
-  paper(g, 40, 40, 420, 420, "#fffaf0");
-  g.fillStyle = "#d8392f"; g.beginPath(); g.roundRect(47, 47, 406, 120, [28, 28, 0, 0]); g.fill();
-  for (const x of [150, 350]) { g.fillStyle = INKC; g.fillRect(x - 10, 22, 20, 60); }
-  txt(g, "HARI", 250, 108, 70, "#fffaf0"); txt(g, "KAMIS", 250, 300, 104, INKC);
-};
+const oneCard = (word: string, col: string) => (p: Pen) => { const g = p.g; paper(g, 40, 50, 420, 400, "#fffaf0"); txt(g, "1", 250, 205, 190, col); txt(g, word, 250, 375, 70); };
 const clockCard = (p: Pen) => { const g = p.g;
   paper(g, 30, 40, 440, 420, "#fffaf0");
-  g.beginPath(); g.arc(250, 205, 120, 0, Math.PI * 2); g.fillStyle = "#e8f0f8"; g.fill(); g.lineWidth = 12; g.strokeStyle = INKC; g.stroke();
-  g.beginPath(); g.moveTo(250, 205); g.arc(250, 205, 108, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * 5) / 60); g.closePath(); g.fillStyle = "#f0b429"; g.fill();
-  g.lineWidth = 12; g.beginPath(); g.moveTo(250, 205); g.lineTo(250, 110); g.stroke(); g.beginPath(); g.moveTo(250, 205); g.lineTo(300, 230); g.stroke();
-  txt(g, "5 MENIT", 250, 395, 78);
+  g.beginPath(); g.arc(250, 200, 118, 0, Math.PI * 2); g.fillStyle = "#e8f0f8"; g.fill(); g.lineWidth = 12; g.strokeStyle = INKC; g.stroke();
+  for (let h = 0; h < 12; h++) { const a = (h / 12) * Math.PI * 2; g.beginPath(); g.moveTo(250 + Math.sin(a) * 96, 200 - Math.cos(a) * 96); g.lineTo(250 + Math.sin(a) * 108, 200 - Math.cos(a) * 108); g.lineWidth = 6; g.stroke(); }
+  const ah = (-1 / 12) * Math.PI * 2; g.lineWidth = 14; g.beginPath(); g.moveTo(250, 200); g.lineTo(250 + Math.sin(ah) * 60, 200 - Math.cos(ah) * 60); g.stroke();
+  g.lineWidth = 9; g.beginPath(); g.moveTo(250, 200); g.lineTo(250, 112); g.stroke();
+  txt(g, "PUKUL 11", 250, 392, 76);
 };
-const turnCard = (p: Pen) => { const g = p.g;
-  paper(g, 30, 60, 440, 380, "#fffaf0");
-  g.lineWidth = 26; g.strokeStyle = "#2f6fd0"; g.lineCap = "round"; g.lineJoin = "round";
-  g.beginPath(); g.moveTo(90, 150); g.lineTo(240, 150); g.lineTo(240, 260); g.lineTo(370, 260); g.stroke();
-  g.fillStyle = "#2f6fd0"; g.beginPath(); g.moveTo(410, 260); g.lineTo(360, 222); g.lineTo(360, 298); g.closePath(); g.fill();
-  txt(g, "2x BELOK", 250, 370, 74);
-};
-const countCard = (n: number) => (p: Pen) => { const g = p.g;
-  paper(g, 40, 50, 420, 400, "#fffaf0");
-  txt(g, String(n), 250, 215, 190, "#d8392f"); txt(g, "PAYUNG", 250, 375, 72);
-};
-const daysCard = (p: Pen) => { const g = p.g;
-  paper(g, 30, 60, 440, 380, "#fffaf0");
-  for (let i = 0; i < 7; i++) { const x = 72 + i * 51; g.fillStyle = i < 7 ? "#c4d8ec" : "#fff"; g.beginPath(); g.roundRect(x, 110, 42, 70, 8); g.fill(); g.lineWidth = 6; g.strokeStyle = INKC; g.stroke(); }
-  txt(g, "7 HARI", 250, 300, 104, "#2f6fd0"); txt(g, "demam", 250, 395, 58);
-};
-const twoCard = (p: Pen) => { const g = p.g;
-  paper(g, 40, 50, 420, 400, "#fffaf0");
-  txt(g, "2", 250, 215, 210, "#2fa05a"); txt(g, "PAYUNG", 250, 375, 72);
-};
+const handsCard = (p: Pen) => { const g = p.g; paper(g, 40, 50, 420, 400, "#fffaf0");
+  for (const dx of [-70, 70]) { g.fillStyle = "#e0a878"; g.beginPath(); g.ellipse(250 + dx, 200, 52, 70, dx < 0 ? -0.3 : 0.3, 0, Math.PI * 2); g.fill(); g.lineWidth = 9; g.strokeStyle = INKC; g.stroke(); }
+  txt(g, "2 TANGAN", 250, 375, 72); };
+const monthCard = (p: Pen) => { const g = p.g; paper(g, 40, 40, 420, 420, "#fffaf0");
+  g.fillStyle = "#d8392f"; g.beginPath(); g.roundRect(47, 47, 406, 110, [28, 28, 0, 0]); g.fill();
+  txt(g, "SEBULAN", 250, 104, 64, "#fffaf0"); txt(g, "30 HARI", 250, 300, 104, INKC); };
+const halfCard = (p: Pen) => { const g = p.g; paper(g, 40, 50, 420, 400, "#fffaf0");
+  g.fillStyle = "#fffaf0"; g.beginPath(); g.arc(250, 200, 100, 0, Math.PI * 2); g.fill(); g.lineWidth = 9; g.strokeStyle = INKC; g.stroke();
+  g.fillStyle = "#f0b429"; g.beginPath(); g.moveTo(250, 200); g.arc(250, 200, 100, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.fill(); g.stroke();
+  txt(g, "SEPARUH", 250, 375, 70); };
 /** the help card in front of the lens: centred a little left of the safe-zone centre, in the upper third of the frame */
 const front = (out: Stage, id: number, f: number, key: string, draw: (p: Pen) => void, f0: number, f1: number, sz = 0.34, ny = 0.5, nx = -0.04) => {
   if (f < f0 || f >= f1) return;
@@ -324,7 +324,7 @@ const front = (out: Stage, id: number, f: number, key: string, draw: (p: Pen) =>
 };
 
 // ---------------- panggung: satu adegan kontinu per blok lokasi ----------------
-const Hx = PLACE.halte, Gx = PLACE.gang;
+
 type WP = [number, number, number]; // frame, x, z
 const trackAt = (w: WP[], f: number) => {
   if (f <= w[0][0]) return { x: w[0][1], z: w[0][2], mv: false, dx: 0, dz: 1, sp: 0 };
@@ -345,7 +345,7 @@ const actor = (out: Stage, cam: CamInfo, f: number, i: number, who: string, o: O
 };
 /** mouth opening from the narration audio, only while the character says the line */
 const speak = (f: number): Partial<Opt> => ({ say: (TALK.say as number[])[Math.round(f)] ?? 0, shape: (TALK.shape as number[])[Math.round(f)] ?? 0 });
-const SPEECH = { ratna: [[700, 750]], nek: [[1729, 1852]] } as Record<string, number[][]>;
+const SPEECH = { raka: [[786, 900]], sari: [[1027, 1088]], darma: [[1946, 1992]], darma_muda: [[2627, 2690]] } as Record<string, number[][]>;
 const talk = (who: string, f: number) => { for (const [a, b] of SPEECH[who] ?? []) if (f >= a && f < b) return speak(f); return {}; };
 const ex = (f: number, steps: [number, Expr][]): Expr => { let e = steps[0][1]; for (const [s, x] of steps) if (f >= s - 2) e = x; return e; };
 
@@ -356,60 +356,79 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   findSun(cam, SUN);
   const sw = (a: number, k = 1) => 3 * Math.sin(t * 2.2 * k + a);
   const wob = (a: number) => ({ headTilt: sw(a) });
-  const H = Hx, G = Gx, SA = SLOT.a, SB = SLOT.b;
-  const benchUmb = (c: string, slot: [number, number], patched = false) => card(out, "umb" + c + patched, 256, 512, umbClosed(c, patched), H + slot[0], 0.55, slot[1], 0.48, 0.96);
-  const ojek = () => put(out, cam, t, 4, "darto", DARTO, "darto", [H + OJEK.x, 0, 2.6], { expr: s.day === 2 && f > 800 ? "stern" : "smile_closed", look: 1, ...wob(4) });
-  const ratna = (e: Expr, look = -1) => put(out, cam, t, 3, "ratna", RATNA, "ratna", [H + 7.6, 0, (WARUNG.z0 + WARUNG.z1) / 2 - 0.2], { expr: e, look, ...wob(3), ...talk("ratna", f) }, 1, true);
+  const H = PLACE.pasar, B = BUNGKUS;
+  const prop = (key: string, draw: (p: Pen) => void, x: number, y: number, z: number, w: number, h: number, cw = 256, ch = 256) => card(out, key, cw, ch, draw, x, y, z, w, h);
+  const onEtalase = () => prop("bk", bungkus(0), H + B[0], B[1], B[2], 0.42, 0.42);
+  if (s.light === "night") for (const [x, y, z, fl] of LAMPS) {          // warm halos around the bulbs (one alley lamp flickers)
+    const on = !fl || (Math.sin(f * 0.9) + Math.sin(f * 0.37 + 1) > -0.6);
+    if (on) out.fx.push({ key: "halo", cw: 256, ch: 256, draw: halo, x: H + x, y, z, w: 1.5, h: 1.5, soft: true });
+  }
   if (s.day === 1) {
-    // ---- hari biasa, hujan: payung biru di ujung bangku ----
-    benchUmb("#2f6fd0", SA);
-    ratna("neutral", 0); ojek();
+    // ---- malam pertama: Ibu Sari menyisihkan satu bungkus di ujung etalase ----
+    const a = actor(out, cam, f, 1, "sari", SARI, "sari", [[0, H + 1.0, -1.6], [100, H + 1.0, -1.6], [128, H - 1.6, -1.25], [205, H - 1.6, -1.25], [240, H + 0.5, -1.35]],
+      ex(f, [[0, "neutral"], [150, "smile_closed"], [383, "smile"]]), { look: 1, ...wob(1) });
+    if (f < 140) prop("bk", bungkus(0), a.x + 0.3, 1.05, a.z + 0.1, 0.38, 0.38); else onEtalase();
+    actor(out, cam, f, 5, "wati", WATI, "wati", [[0, H + 5.4, -1.2], [240, H + 5.4, -1.2], [300, H + 5.6, 2.0], [440, H + 16, 2.2]], ex(f, [[0, "smile_closed"]]), { look: -1, ...wob(5) });
+    put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: "smile_closed", look: -1, ...wob(7) });
+    actor(out, cam, f, 8, "warga", WARGA(0), "w0", [[0, H - 22, 4.2], [440, H + 14, 4.4]], "neutral");
+    put(out, cam, t, 9, "warga", WARGA(1), "w1", [H - 8.5, 0, -1.6], { expr: "neutral", look: -1, ...wob(9) });
+    front(out, id, f, "satu", oneCard("BUNGKUS", "#b8864e"), 113, 200);
   } else if (s.day === 2) {
-    // ---- hari lain, hujan: payung kuning; anak-anak pulang; Bu Ratna curiga; Pak Darto berjaga ----
-    if (f < 492) benchUmb("#f0b429", SA);
-    const d = actor(out, cam, f, 10, "dimas", DIMAS, "dimas",
-      [[262, H - 4.7, -12], [421, H - 4.7, -12], [458, H - 4.7, -5.4], [472, H - 3.8, -1.3], [488, H + 1.6, -1.05], [512, H + 1.6, -1.0], [530, H + 2.9, 1.9], [600, H + 16, 2.1], [700, H + 40, 2.1]],
-      ex(f, [[0, "neutral"], [480, "grin"], [521, "laugh"]]), { look: 1, ...wob(10) });
-    if (f >= 492) { const kk = clamp01((f - 492) / 10), up = f >= 512 ? 1 : kk; // takes it, then opens it overhead as he runs
-      if (f < 512) card(out, "umbY", 256, 512, umbClosed("#f0b429"), d.x + 0.25, 0.6 + 0.3 * up, d.z + 0.05, 0.42, 0.84);
-      else card(out, "umbYo", 256, 256, umbOpen("#f0b429"), d.x, 1.85, d.z, 1.0, 1.0); }
-    for (let v = 0; v < 2; v++) actor(out, cam, f, 11 + v, "anak", KID(v), "kid" + v,
-      [[262, H - 4.2 - v, -13], [421, H - 4.2 - v, -13], [470, H - 4.4 - v * 0.6, -5.6], [500, H - 6 - v, -2.2], [620, H - 24 - v, -2.0]], ex(f, [[0, "smile_closed"], [500, "grin"]]));
-    ratna(ex(f, [[0, "neutral"], [577, "stern"], [640, "nervous"], [700, "stern"]]), -1); ojek();
-  } else if (s.day === 3 && s.place === "halte") {
-    // ---- Kamis, mendung: Aku sembunyi di balik gerobak; bayangan bungkuk menaruh payung hijau ----
-    const a = trackAt([[940, H + 22, 2.2], [1040, H + 6.4, 2.0], [1058, H + 5.55, 0.95]], f);
-    if (a.mv) go(out, cam, t, 1, "aku", AKU, "aku", [a.x, 0, a.z], [a.dx, a.dz], { expr: "stern", rate: 1.8 });
-    else put(out, cam, t, 1, "aku", AKU, "aku", [H + 5.55, 0, 0.95], { expr: ex(f, [[0, "stern"], [1200, "shock"], [1236, "dazed"], [1276, "stern"]]), mode: "sit", look: -1, headTilt: f > 1200 ? -4 : sw(1) });
-    const n = actor(out, cam, f, 2, "nek", NEK, "nek",
-      [[940, H - 46, -0.9], [1205, H - 5.5, -0.95], [1234, H + 1.6, -1.0], [1256, H + 1.6, -1.0], [1270, H + 3.1, 0.2], [1280, H + 3.3, 2.0], [1303, H + 11, 2.1]],
-      ex(f, [[0, "nervous"], [1236, "smile_closed"], [1256, "nervous"]]), { look: 1, ...wob(2) }, 0, 0.92);
-    if (f < 1236) card(out, "umbG", 256, 512, umbClosed("#2fa05a"), n.x + 0.28, 0.7, n.z + 0.05, 0.4, 0.8);
-    else if (f < 1246) card(out, "umbG", 256, 512, umbClosed("#2fa05a"), H + SA[0] - 0.2 * (1 - (f - 1236) / 10), 0.6, SA[1], 0.46, 0.92);
-    else benchUmb("#2fa05a", SA);
-    front(out, id, f, "kamis", calendarCard, 981, 1062);
-    front(out, id, f, "menit", clockCard, 1129, 1194, 0.3, 0.62);
-  } else if (s.place === "gang") {
-    // ---- gang becek: kejar-kejaran, lalu rumah Nek Sumi ----
-    const n = trackAt([[1303, G - 18, 10], [1362, G - 4, 10], [1398, G - 4, 1.2], [1424, G + 3, 1.0], [1446, G + 7.0, 0.2], [1462, G + 8.2, -1.2], [1476, G + 8.2, -2.3], [1520, G + 10.9, -2.3]], f);
-    const ny = n.z < -1.4 ? TERAS.y : 0;
-    const ne = ex(f, [[0, "nervous"], [1459, "dazed"], [1576, "smile_closed"], [1729, "pained"], [1880, "smile_closed"]]);
-    if (n.mv) go(out, cam, t, 2, "nek", NEK, "nek", [n.x, ny, n.z], [n.dx, n.dz], { expr: ne, rate: 2.2, scale: 0.92 });
-    else put(out, cam, t, 2, "nek", NEK, "nek", [n.x, ny, n.z], { expr: ne, look: -1, ...wob(2), ...talk("nek", f), headTilt: f > 1729 && f < 1860 ? -6 + sw(2) * 0.5 : sw(2) }, 0.92);
-    actor(out, cam, f, 1, "aku", AKU, "aku",
-      [[1303, G - 20.5, 10], [1368, G - 6, 10], [1385, G - 4, 8.4], [1414, G - 4, 1.4], [1440, G + 1, 1.0], [1462, G + 7.0, 2.4], [1600, G + 7.0, 2.4], [1700, G + 8.6, 0.2]],
-      ex(f, [[0, "stern"], [1459, "dazed"], [1600, "relief"], [1729, "pained"], [1880, "smile"]]), { look: 1, ...wob(1) });
-    front(out, id, f, "belok", turnCard, 1396, 1448);
-    if (f >= 1607 && f < 1726) { const c = Math.min(30, Math.max(1, Math.round(1 + 29 * clamp01((f - 1607) / 34)))); front(out, id, f, "n" + c, countCard(c), 1607, 1726); }
-    front(out, id, f, "hari7", daysCard, 1818, 1888, 0.26, 0.62, -0.55);
+    // ---- pagi: bungkus hilang; Raka curiga; Ibu Sari mengelap etalase ----
+    put(out, cam, t, 1, "sari", SARI, "sari", [H + 0.8, 0, -1.25], { expr: ex(f, [[0, "neutral"], [962, "smile_closed"], [996, "smile"], [1027, "smile_closed"]]), look: 1, ...wob(1), ...talk("sari", f) });
+    if (f >= 955) prop("lap", lap, H + 0.8 + 0.28 * Math.sin(f * 0.25), 1.16, -0.25, 0.36, 0.28);
+    actor(out, cam, f, 2, "raka", RAKA, "raka", [[440, H - 6, 1.9], [690, H - 6, 1.9], [760, H + 0.85, 0.55]],
+      ex(f, [[0, "neutral"], [711, "stern"], [834, "nervous"], [891, "stern"], [1027, "nervous"]]), { look: -1, ...wob(2), ...talk("raka", f) });
+    put(out, cam, t, 5, "wati", WATI, "wati", [H + 5.4, 0, -1.2], { expr: "smile", look: -1, ...wob(5) });
+    put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: "grin", look: -1, ...wob(7) });
+    put(out, cam, t, 8, "warga", WARGA(2), "w2", [H - 2.4, 0, 2.35], { expr: "smile_closed", mode: "sit", look: 1, ...wob(8) });
+    actor(out, cam, f, 9, "warga", WARGA(0), "w0", [[440, H + 18, 7.6], [1110, H - 20, 7.4]], "neutral");
+  } else if (s.day === 4) {
+    // ---- tiga puluh tahun lalu, siang: Sari muda makan, Darma muda membayar diam-diam ----
+    const sm = trackAt([[2190, H + 0.9, 1.25], [2520, H + 0.9, 1.25], [2575, H + 1.85, 0.8]], f);
+    if (f < 2520) { put(out, cam, t, 1, "sari", SARI_MUDA, "sarimuda", [sm.x, 0, sm.z], { expr: ex(f, [[0, "smile_closed"], [2297, "nervous"]]), mode: "sit", look: 1, ...wob(1) });
+      prop("piring", piring, sm.x + 0.05, 0.62, sm.z + 0.35, 0.5, 0.5); }
+    else actor(out, cam, f, 1, "sari", SARI_MUDA, "sarimuda", [[2520, H + 0.9, 1.25], [2575, H + 1.85, 0.8]], ex(f, [[0, "nervous"], [2627, "smile"]]), { look: 1, ...wob(1) });
+    if (f >= 2580 && f < 2700) prop("uang", uang, H + 2.05, 1.05, 0.85, 0.36, 0.36);
+    put(out, cam, t, 3, "darma", DARMA_MUDA, "darmamuda", [H + KASIR.x + 0.05, 0, 0.28],
+      { expr: ex(f, [[0, "smile_closed"], [2627, "grin"], [2690, "smile_closed"]]), look: -1, ...wob(3), ...talk("darma_muda", f), wave: f >= 2620 && f < 2700 ? 0.5 + 0.5 * Math.sin(f * 0.5) : undefined });
+    if (f >= 2390 && f < 2440) prop("uang", uang, H + KASIR.x - 0.1, 1.05, 0.0, 0.32, 0.32);
+    put(out, cam, t, 6, "mbok", MBOK, "mbok", [H + KASIR.x, 0, -1.1], { expr: "smile", look: 1, ...wob(6) });
+    front(out, id, f, "bulan", monthCard, 2458, 2525);
   } else {
-    // ---- sore berikutnya, hujan: dua payung di bangku ----
-    benchUmb("#2fa05a", SA); benchUmb("#2f6fd0", SB, true);
-    put(out, cam, t, 1, "aku", AKU, "aku", [H + 6.5, 0, 0.6], { expr: ex(f, [[0, "smile_closed"], [2137, "grin"]]), look: -1, ...wob(1) });
-    put(out, cam, t, 2, "nek", NEK, "nek", [H + 7.35, 0, 0.62], { expr: ex(f, [[0, "smile_closed"], [2056, "smile"]]), look: -1, ...wob(2) }, 0.92);
-    ratna("smile", -1); ojek();
-    actor(out, cam, f, 10, "dimas", DIMAS, "dimas", [[1914, H - 4.7, -9], [1980, H - 4.7, -5.4], [2010, H - 3.8, -1.3], [2040, H - 0.6, -1.0]], ex(f, [[0, "neutral"], [2040, "grin"]]), { look: 1, ...wob(10) });
-    front(out, id, f, "dua", twoCard, 1991, 2062);
+    // ---- malam berikutnya ----
+    // Raka hides behind the gerobak (sitting), jumps up at "berdiri", Ibu Sari holds his hand; afterwards both watch from the corner
+    if (f < 2040) {
+      put(out, cam, t, 2, "raka", RAKA, "raka", [H - 5.9, 0, 2.2], { expr: ex(f, [[0, "stern"], [1295, "neutral"], [1709, "shock"], [1790, "stern"]]), mode: "sit", look: 1, ...wob(2) });
+      prop("senter", senter(f > 1600), H - 5.45, 0.5, 2.35, 0.36, 0.36);
+    } else if (f < 2710) actor(out, cam, f, 2, "raka", RAKA, "raka", [[2040, H - 5.9, 2.2], [2085, H - 4.0, 2.0]], ex(f, [[0, "stern"], [2134, "nervous"]]), { look: 1, ...wob(2) });
+    else put(out, cam, t, 2, "raka", RAKA, "raka", [H - 3.8, 0, 1.95], { expr: ex(f, [[0, "nervous"], [3120, "relief_open"], [3330, "smile_closed"]]), look: 1, ...wob(2) });
+    if (f < 2710) actor(out, cam, f, 1, "sari", SARI, "sari", [[1110, H + 0.4, -1.3], [1990, H + 0.4, -1.3], [2012, H - 2.55, -1.3], [2045, H - 2.6, 0.45], [2125, H - 3.3, 1.65]],
+      ex(f, [[0, "smile_closed"], [2113, "neutral"], [2134, "smile_closed"]]), { look: -1, ...wob(1) });
+    else put(out, cam, t, 1, "sari", SARI, "sari", [H - 3.05, 0, 1.6], { expr: ex(f, [[0, "smile_closed"], [3212, "smile"]]), look: 1, ...wob(1) });
+    if (f < 1795) onEtalase();
+    // Pak Darma: from the pos down the alley, takes the bungkus with both hands, bows, then to the bench by the gate
+    const dw: WP[] = [[1110, H - 16.9, -1.0], [1400, H - 16.9, -1.0], [1430, H - 15.2, -1.0], [1700, H - 5.2, -1.0], [1735, H - 3.6, -0.4], [1755, H - 3.0, 0.55], [1790, H - 1.75, 0.62],
+      [2000, H - 1.75, 0.62], [2090, H + 3.6, 0.7], [2290, H + 8.6, 1.0], [2330, H + 9.6, BENCH_G.z]];
+    const sit = f >= 2330;
+    const d = trackAt(dw, f), bow = f >= 1856 && f < 1905 ? 1 : 0;
+    const dex = ex(f, [[0, "smile_closed"], [1790, "smile_closed"], [1856, "relief"], [1946, "smile_closed"], [2924, "smile"], [2993, "smile_closed"]]);
+    if (d.mv) go(out, cam, t, 3, "darma", DARMA, "darma", [d.x, 0, d.z], [d.dx, d.dz], { expr: dex, rate: 1.5, stride: 0.9 });
+    else put(out, cam, t, 3, "darma", DARMA, "darma", [d.x, 0, sit ? BENCH_G.z : d.z], { expr: dex, mode: sit ? "sit" : "stand", look: sit ? 1 : 0, headTilt: bow ? 14 : f > 2940 && f < 2990 ? -6 : sw(3), ...talk("darma", f) });
+    if (f >= 1795 && f < 2330) prop("bk", bungkus(0), d.x, bow ? 0.95 : 1.05, d.z + 0.25, 0.4, 0.4);
+    else if (f >= 2330 && f < 2924) prop("bk", bungkus(0), H + 9.6, 0.62, BENCH_G.z + 0.3, 0.4, 0.4);
+    else if (f >= 2924) prop(f < 2993 ? "bko" : "bkh", bungkus(f < 2993 ? 1 : 2), H + 9.6, 0.62, BENCH_G.z + 0.3, 0.5, 0.5);
+    // anak penjual koran, asleep on the bench; receives half
+    put(out, cam, t, 4, "anak", ANAK, "anak", [H + 10.55, 0, BENCH_G.z], { expr: f < 3029 ? "relief" : "smile_closed", mode: "sit", look: -1, headTilt: f < 3029 ? 16 : 4 });
+    prop("tas", tas, H + 11.1, 0.62, BENCH_G.z + 0.05, 0.38, 0.38);
+    if (f >= 2993) prop("half", bungkus(2), H + 10.4, 0.62, BENCH_G.z + 0.32, 0.36, 0.36);
+    // Pak Haji Rahman passes along the street and nods; Dimas at the parking lot
+    if (f >= 2710) actor(out, cam, f, 6, "haji", HAJI, "haji", [[2710, H + 22, 3.2], [3300, H - 2, 3.2]], ex(f, [[0, "smile_closed"]]), { look: -1, headTilt: 10 });
+    put(out, cam, t, 7, "dimas", DIMAS, "dimas", [H + 3.6, 0, 10.6], { expr: f > 3120 ? "smile" : "neutral", look: -1, ...wob(7) });
+    front(out, id, f, "jam", clockCard, 1548, 1640);
+    front(out, id, f, "tangan", handsCard, 1813, 1868, 0.28, 0.6, -0.5);
+    front(out, id, f, "half", halfCard, 2986, 3060, 0.3, 0.6);
+    front(out, id, f, "porsi", oneCard("PORSI", "#b8864e"), 3134, 3212);
   }
   void smooth; void LIGHTS; void NOINK; void CARD_K; void cardShade; void blobMaterial; void bodyFront; void bodySide; void soldier; void townsfolk; void fxPuff; void fxContact;
   return out;

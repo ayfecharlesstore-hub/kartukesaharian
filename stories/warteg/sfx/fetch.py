@@ -8,7 +8,7 @@ def get(u,binary=False):
             return d if binary else d.decode("utf8","ignore")
         except Exception as e: time.sleep(2)
     return None
-Q={"hujan":"rain on roof ambience","hujanjalan":"rain street ambience","gerimis":"light rain drizzle","guntur":"distant thunder rumble","langkah":"footsteps running wet","cipratan":"footsteps puddle splash","payung":"umbrella open","anak":"children playing schoolyard distant","jangkrik":"crickets evening","angin":"wind gust evening","motor":"motorcycle idle distant","whoosh":"soft whoosh transition"}
+Q={"jangkrik":"crickets night ambience","pasarpagi":"market crowd ambience morning","ayam":"rooster crow morning","langkah":"slow footsteps concrete","kertas":"paper bag rustle","lampu":"fluorescent light flicker buzz","lap":"cloth wiping table","whoosh":"soft whoosh transition","angin":"night wind light","piring":"plate spoon clink","jalanmalam":"distant traffic night city","motor":"motorcycle passing distance"}
 out={}
 for key,q in Q.items():
     url="https://freesound.org/search/?q="+urllib.parse.quote_plus(q)+"&f=license%3A%22Creative+Commons+0%22&s=score+desc"

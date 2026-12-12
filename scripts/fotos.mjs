@@ -6,7 +6,7 @@ const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
 const chromiumOptions = { gl: "swangle" };
 const inputProps = { mute: true };
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
-const composition = await selectComposition({ serveUrl, id: "Payung", chromiumOptions, inputProps });
+const composition = await selectComposition({ serveUrl, id: "Warteg", chromiumOptions, inputProps });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log("[error]", l.text.slice(0, 300)); };
 for (const f of frames.split(",").map(Number)) {
   const t0 = Date.now();
