@@ -1,0 +1,108 @@
+CALON VIDEO #25 - OH TERNYATA (TWIST LUCU)
+
+JUDUL
+Anak Kos Itu Menjemur Kaos Kaki di Antena TV Tetangga
+
+NASKAH NARASI UNTUK TTS GOOGLE AI STUDIO
+Tag di dalam kurung sudut <...> adalah penanda gaya bicara untuk TTS Google AI Studio, bukan untuk dibaca.
+Narasi utuh, tidak dipangkas.
+
+<warm storytelling voice, relaxed pace, smiling tone> Setiap pagi, Dimas, anak kos itu, memanjat pagar dan menjemur kaos kakinya di antena TV Bu Ratna, tetangganya.
+<curious, slightly puzzled> Warga heran. Jemuran di kosan ada, kenapa harus di antena orang?
+<whispering, gossipy tone> Bu Painem berbisik di warung kopi, <soft chuckle> "Kaos kaki saja pakai antena. Memangnya mau siaran?"
+<nervous, young male voice> Suatu hari, Bu Ratna memergokinya. Dimas pucat. "Maaf, Bu. Di kosan kaos kaki saya selalu hilang sebelah."
+<short pause> <serious older female voice> Bu Ratna menatap antenanya, lalu menatap kaos kaki itu. "Jangan diambil dulu."
+<gasp, surprised> Dimas melongo. <funny, fast-paced> Ternyata, sejak kaos kaki itu nangkring di antena, gambar TV Bu Ratna jadi jernih. Sinetron kesukaannya tidak lagi berbayang.
+<laughing, joking tone> "Sewa antenanya saya bayar gorengan, ya. Kaos kakinya jangan pindah."
+<joyful, lively, crowd atmosphere> Sejak itu, warga ikut menitipkan kaos kaki di antena Bu Ratna. Antena itu berubah jadi jemuran paling ramai di gang.
+<warm, funny closing> Ternyata, kaos kaki Dimas bukan cuma kering. Ia juga jadi penangkap sinyal.
+<friendly closing, inviting> Di kampungmu, jemuran paling aneh pernah di mana?
+
+RINCIAN KARAKTER
+
+1. Dimas - anak kos, tokoh utama
+   Usia 23 tahun. Wajah oval, rambut hitam berantakan, senyum gugup.
+   Pakaian: kaos abu-abu, celana pendek hitam, sandal jepit.
+   Ciri khas: membawa sepasang kaos kaki belang, satu merah satu biru.
+   Ekspresi: santai saat menjemur, pucat saat ketahuan, tertawa lega di akhir.
+
+2. Bu Ratna - tetangga pemilik antena
+   Usia 55 tahun. Wajah bulat tegas, rambut disanggul.
+   Pakaian: daster batik cokelat, selendang di bahu.
+   Ciri khas: membawa remote TV dan sepiring gorengan.
+   Ekspresi: galak di awal, berubah senang saat gambar TV-nya jernih.
+
+3. Bu Painem - tetangga yang suka berbisik
+   Usia 58 tahun. Wajah bulat, rambut disanggul.
+   Pakaian: daster bunga hijau.
+   Ciri khas: membawa gelas kopi di warung, berbisik sambil menahan tawa.
+   Peran: mewakili warga yang menganggap kebiasaan Dimas aneh.
+
+4. Pak Haji Rahman - sesepuh kampung
+   Usia 68 tahun. Janggut putih pendek, wajah teduh.
+   Pakaian: baju koko putih, peci putih, sarung kotak-kotak.
+   Peran: menengahi Dimas dan Bu Ratna, lalu ikut tertawa.
+
+5. Rina - teman kos Dimas
+   Usia 22 tahun. Rambut panjang diikat ekor kuda.
+   Pakaian: kaos oranye, celana jeans.
+   Ciri khas: membawa keranjang cucian, pertama menyadari kaos kaki Dimas selalu hilang sebelah di jemuran kos.
+   Peran: menjelaskan alasan Dimas menjemur di antena.
+
+6. Dafa - anak tetangga
+   Usia 8 tahun. Rambut hitam pendek, wajah ceria.
+   Pakaian: kaos merah, celana pendek cokelat.
+   Ciri khas: bermain kelereng di gang, ikut menitipkan kaos kaki kecilnya di antena.
+   Peran: pemanis komedi di adegan akhir.
+
+7. Mas Joko - tukang servis TV keliling
+   Usia 35 tahun. Wajah ramah, topi pet.
+   Pakaian: kaos biru, celana panjang hitam, tas perkakas di bahu.
+   Peran: memeriksa antena Bu Ratna dan menggeleng heran melihat gambar TV jernih.
+
+8. Warga - NPC
+   Warga kampung berbagai usia: ibu-ibu berdaster, bapak-bapak di warung kopi, anak kos lain, anak-anak bermain di gang.
+   Peran: berbisik penasaran, menonton Dimas ketahuan, ikut menitipkan kaos kaki di antena di akhir.
+   Catatan: karakter latar ini cukup ditulis warga, tidak perlu nama satu per satu.
+
+RINCIAN LOKASI
+
+1. Gang kampung dan pagar rumah Bu Ratna - pagi hari
+   Gang paving sempit, pagar besi rumah Bu Ratna, antena TV tinggi di atap rumah.
+   Kaos kaki belang Dimas tergantung di ujung antena, berkibar kena angin pagi.
+   Adegan: pembuka, Dimas memanjat pagar menjemur kaos kaki.
+
+2. Jemuran kosan Dimas
+   Halaman kos sempit, tali jemuran penuh pakaian anak kos, ember cucian di sudut.
+   Satu kaos kaki Dimas selalu hilang sebelah dari jemuran ini.
+   Adegan: alasan Dimas mencari tempat jemur lain.
+
+3. Warung kopi di ujung gang
+   Warung kecil beratap seng, bangku kayu, gelas kopi dan gorengan di meja.
+   Warga duduk santai dan berbisik membicarakan kaos kaki di antena.
+   Adegan: sumber bisik-bisik warga.
+
+4. Teras rumah Bu Ratna
+   Teras sederhana, kursi plastik, TV tabung menyala di dalam rumah terlihat dari pintu.
+   Bu Ratna memergoki Dimas dari teras sambil membawa remote TV.
+   Adegan: Dimas ketahuan dan pucat.
+
+5. Ruang TV Bu Ratna
+   Ruangan kecil, TV tabung besar, sofa cokelat, foto keluarga di dinding.
+   Gambar sinetron di TV jernih tanpa bayangan saat kaos kaki ada di antena.
+   Adegan: twist terungkap, Bu Ratna melarang kaos kaki diambil.
+
+6. Atap rumah Bu Ratna
+   Atap genteng miring, antena TV besi tinggi, pemandangan gang kampung dari atas.
+   Mas Joko memeriksa antena, warga menonton dari bawah.
+   Adegan: pemeriksaan antena yang membuat warga heran.
+
+7. Gang kampung - sore hari, adegan penutup
+   Gang yang sama, kini antena Bu Ratna penuh kaos kaki warna-warni milik warga.
+   Bu Ratna membagikan gorengan, Dimas dan warga tertawa, Dafa ikut menitipkan kaos kaki kecilnya.
+   Adegan: penutup, antena berubah jadi jemuran paling ramai di gang.
+
+ANTENA TV BU RATNA
+Antena besi tinggi di atap genteng, ujungnya tempat kaos kaki belang Dimas tergantung.
+Kaos kaki Dimas selalu sepasang belang: satu merah, satu biru.
+Di akhir cerita, antena penuh kaos kaki warna-warni milik warga.

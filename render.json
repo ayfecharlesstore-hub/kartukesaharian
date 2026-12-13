@@ -1,9 +1,9 @@
 {
- "composition": "Nenek",
- "total_frames": 1935,
+ "composition": "Kaos",
+ "total_frames": 2100,
  "scale": 1,
- "audio": "stories/nenek/audio/mix.wav",
- "title": "24 Nenek Itu Menyiram Bunga di Pot yang Sudah Mati",
- "metadata": "stories/nenek/24-nenek-itu-menyiram-bunga-di-pot-yang-sudah-mati.txt",
- "rev": 3
+ "audio": "stories/kaos/audio/mix.wav",
+ "title": "25 Anak Kos Itu Menjemur Kaos Kaki di Antena TV Tetangga",
+ "metadata": "stories/kaos/25-anak-kos-itu-menjemur-kaos-kaki-di-antena-tv-tetangga.txt",
+ "rev": 1
 }
