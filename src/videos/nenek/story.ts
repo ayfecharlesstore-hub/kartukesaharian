@@ -65,25 +65,25 @@ const k = (f: number, pos: V3, look: V3, dur = 28, rate = 0.0022, rest: Partial<
 const tk = (f: number, dur: number, p0: V3, l0: V3, p1: V3, l1: V3, f0: number, f1: number, rest: Partial<Cam> = {}): Key => ({ f, dur, s: track(p0, l0, p1, l1, f0, f1, rest) });
 const CAMS: Record<number, Key[]> = {
   // 1: down from the air over the gang to Nenek watering the pot on her teras
-  1: [tk(0, 0, [H - 4.6, 3.3, 1.9], [H - 9.0, 0.9, -2.0], [H - 8.4, 1.4, 1.9], [H - 10.55, 1.0, -2.55], 0, 142, { fov: 42 })],
+  1: [tk(0, 0, [H - 5.2, 4.4, 1.9], [H - 10.0, 0.9, -2.4], [H - 8.4, 1.4, 1.9], [H - 10.55, 1.0, -2.55], 0, 142, { fov: 42 })],
   // 2: low and close on the pot: the dead twigs, the leaves letting go
-  2: [k(142, [H - 8.8, 1.05, 0.4], [H - 10.55, 1.0, -2.6], 30, 0.0010, { fov: 42 })],
+  2: [tk(142, 0, [H - 8.8, 1.05, 0.4], [H - 10.55, 1.0, -2.6], [H - 8.2, 1.25, 0.6], [H - 10.2, 1.15, -2.6], 142, 300, { fov: 42 })],
   // 3: the warung kopi: the three whisperers on the bench
-  3: [k(300, [H + 7.0, 1.6, 2.1], [H + 12.0, 1.0, -1.4], 40, 0.0008, { fov: 48 })],
+  3: [tk(300, 40, [H + 6.0, 1.6, 2.1], [H + 12.0, 1.0, -1.4], [H + 8.0, 1.5, 1.5], [H + 11.8, 1.1, -1.8], 300, 455, { fov: 48 })],
   // 4: pasar bunga: Mas Joko's fresh melati, Sinta remembers the dry pot
-  4: [k(455, [H + 12.5, 1.55, -0.2], [H + 16.1, 1.35, 3.6], 40, 0.0006, { fov: 50 })],
+  4: [tk(455, 40, [H + 12.5, 1.55, -0.2], [H + 16.1, 1.35, 3.6], [H + 12.9, 1.5, 0.5], [H + 15.9, 1.4, 3.3], 455, 538, { fov: 50 })],
   // 5: halaman samping: the lush pots, Nenek and Sinta walk to the sumur
   5: [tk(538, 0, [H - 12.0, 1.4, 0.3], [H - 10.4, 1.2, -2.7], [H - 5.8, 1.5, -0.4], [H - 6.6, 1.1, -5.6], 538, 628, { fov: 50 })],
   // 6: at the sumur: Nenek dips her gayung, smiles, "Sudah, jangan dipikirkan."
-  6: [k(628, [H - 8.3, 1.45, -1.9], [H - 6.5, 1.1, -6.1], 40, 0.0007, { fov: 48 })],
+  6: [tk(628, 40, [H - 8.3, 1.45, -1.9], [H - 6.5, 1.1, -6.1], [H - 7.7, 1.4, -2.7], [H - 6.2, 1.2, -6.4], 628, 780, { fov: 48 })],
   // 7: teras: Nenek whispers to the pot, Sinta overhears
-  7: [k(780, [H - 8.5, 1.35, 2.0], [H - 11.2, 1.05, -2.6], 30, 0.0008, { fov: 48 })],
+  7: [tk(780, 30, [H - 8.5, 1.35, 2.0], [H - 11.2, 1.05, -2.6], [H - 9.2, 1.3, 1.5], [H - 11.0, 1.1, -2.5], 780, 990, { fov: 46 })],
   // 8: flashback (sepia): young Bambang by the green pot, young Nenek beside him
-  8: [k(990, [H - 8.4, 1.3, 2.0], [H - 10.4, 1.0, -2.5], 30, 0.0006, { fov: 48 }), k(1140, [H - 8.5, 1.3, 2.0], [H - 10.2, 1.1, -2.3], 40, 0.0005, { fov: 47 })],
+  8: [tk(990, 30, [H - 8.4, 1.3, 2.0], [H - 10.4, 1.0, -2.5], [H - 8.9, 1.25, 1.6], [H - 10.3, 1.05, -2.4], 990, 1140, { fov: 48 }), tk(1140, 40, [H - 8.9, 1.25, 1.6], [H - 10.3, 1.05, -2.4], [H - 8.5, 1.3, 2.0], [H - 10.2, 1.1, -2.3], 1140, 1270, { fov: 47 })],
   // 9: teras again: Nenek waters, sits to wait; Sinta sits beside her
-  9: [k(1270, [H - 9.6, 1.15, 1.9], [H - 11.2, 0.95, -2.7], 30, 0.0006, { fov: 48 })],
+  9: [tk(1270, 30, [H - 9.6, 1.15, 1.9], [H - 11.2, 0.95, -2.7], [H - 7.9, 1.3, 1.9], [H - 11.6, 1.0, -2.6], 1270, 1430, { fov: 48 })],
   // 10: the gang by the mushola, afternoon: Dafa sees him first, Bambang walks in, close on his widest smile
-  10: [k(1430, [H + 24.2, 1.45, 1.5], [H + 33.0, 1.1, -0.3], 0, 0.0004, { fov: 46 }), k(1498, [H + 29.0, 1.5, 1.2], [H + 37.0, 1.3, 0.35], 40, 0.0005, { fov: 44 }), k(1535, [H + 31.4, 1.5, 0.7], [H + 34.4, 1.5, 0.3], 36, 0.0004, { fov: 40 })],
+  10: [tk(1430, 0, [H + 24.2, 1.45, 1.5], [H + 33.0, 1.1, -0.3], [H + 27.0, 1.5, 1.4], [H + 34.5, 1.2, 0.0], 1430, 1498, { fov: 46 }), k(1498, [H + 29.0, 1.5, 1.2], [H + 37.0, 1.3, 0.35], 40, 0.0005, { fov: 44 }), k(1535, [H + 31.4, 1.5, 0.7], [H + 34.4, 1.5, 0.3], 36, 0.0004, { fov: 40 })],
   // 11: the teras at the end: Bambang plants the seedling, they hold hands, the camera rises over the kampung
   11: [k(1595, [H - 5.6, 1.5, 2.0], [H - 9.0, 1.2, -1.9], 0, 0.0006, { fov: 46 }), k(1630, [H - 7.7, 1.4, 1.4], [H - 10.2, 0.95, -2.3], 40, 0.0007, { fov: 44 }),
     k(1735, [H - 8.4, 1.55, 0.6], [H - 10.2, 1.25, -2.3], 40, 0.0006, { fov: 42 }),

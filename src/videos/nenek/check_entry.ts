@@ -31,6 +31,11 @@ export const runCheck = () => {
     }
     if (pathBad) bad++;
     rows.push(`${pathBad ? "GAGAL" : "OK  "} bidikan ${String(s.id).padStart(2)} jalur kamera ${pathBad || "bersih"}`);
+    // camera movement: a shot must really move (>= 1 m travel of the lens or look point, or >= 6 deg of fov); a slow dolly of rate < 0.002 does not count
+    { const c0 = camAt(s.id, s.a + 2), c1 = camAt(s.id, s.b - 3); let tr = 0;
+      for (let f = s.a + 2; f < s.b - 3; f += 4) { const p0 = camAt(s.id, f), p1 = camAt(s.id, Math.min(f + 4, s.b - 3)); tr += Math.hypot(p1.pos[0] - p0.pos[0], p1.pos[1] - p0.pos[1], p1.pos[2] - p0.pos[2]) + Math.hypot(p1.look[0] - p0.look[0], p1.look[1] - p0.look[1], p1.look[2] - p0.look[2]); }
+      const dfov = Math.abs((c1.fov ?? 40) - (c0.fov ?? 40)), still = tr < 1.0 && dfov < 6; if (still) bad++;
+      rows.push(`${still ? "GAGAL" : "OK  "} bidikan ${String(s.id).padStart(2)} gerak kamera ${tr.toFixed(2)} m, fov ${dfov.toFixed(1)} deg ${still ? "(kamera diam)" : ""}`); }
     const need = REQUIRED[s.id] ?? [];
     for (const f of [Math.min(s.a + 30, s.b - 4), Math.floor((s.a + s.b) / 2), s.b - 3]) {
       const c = camAt(s.id, f);
