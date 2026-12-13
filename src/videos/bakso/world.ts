@@ -9,6 +9,7 @@ import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { FPS, SHOTS, camAt, ShotDef } from "./story";
 import { buildPlaces, NIGHT, DUSK } from "./places";
+import { Cart3D } from "./cart3d";
 
 const RAIN_N = 5200, RAIN_R = 14, RAIN_H = 12, RAIN_V = 10.5, RAIN_L = 0.42;
 const rr = (i: number, s: number) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -37,6 +38,7 @@ const haloTex = () => ctex("sunHalo", 256, 256, (g) => {
 
 export class World {
   root = new THREE.Group();
+  private cart!: Cart3D;
   private pool = new Pool();
   private actors: Actor[] = [];
   private fxs: Fx[] = [];
@@ -95,6 +97,7 @@ export class World {
     }
 
     buildPlaces(R);
+    this.cart = new Cart3D(R);
     // ---- rain: thin camera-facing streaks, world-anchored in a window around the lens ----
     const g = new THREE.BufferGeometry();
     this.rainPos = new Float32Array(RAIN_N * 4 * 3);
@@ -198,6 +201,7 @@ export class World {
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, f, { pos: cam.position, right });
+    if (st.cart) this.cart.set(true, st.cart.x, st.cart.z, st.cart.dx, st.cart.dz, st.cart.roll, st.cart.sim); else this.cart.set(false);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const tint = s.light === "golden" ? "#ffcf9e" : "#ffffff";
     let ai = 0;
@@ -211,7 +215,11 @@ export class World {
       a.mesh.visible = true;
       a.mesh.position.set(p.x, p.y, p.z);
       a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
-      a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
+      if (p.nudge) {   // toward the lens along the ground, shrunk so it covers the same screen area
+        const dx = cam.position.x - p.x, dz = cam.position.z - p.z, d = Math.hypot(dx, dz) || 1, n = Math.min(p.nudge, d * 0.5), k = (d - n) / d;
+        a.mesh.position.set(p.x + (dx / d) * n, p.y + (cam.position.y - p.y) * (1 - k), p.z + (dz / d) * n);
+        a.mesh.scale.set((p.mirror ? -sc2 : sc2) * k, sc2 * k, sc2 * k);
+      } else a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
       if (a.mat.emissiveMap) a.mat.emissive.set(tint); // legacy emissive card until the CHAR agent's cardShade lands
       a.mesh.castShadow = L.actorShadow; // day: soft contact blobs instead (CHAR agent)
       used.push(a);

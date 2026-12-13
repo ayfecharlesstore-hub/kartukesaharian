@@ -74,17 +74,17 @@ const CAMS: Record<number, Key[]> = {
   // 1: from the air over the kampung, following the bakso cart in through the gapura past the warung kopi and the marble players
   1: [tk(0, 0, [H - 26, 15, 13], [H - 17, 0, 0], [H - 14, 8, 0.3], [H - 8.0, 0.8, 0.3], 0, 273, { fov: 50 })],
   // 2: low, along the gang: Pak RT raises his hand, "Berhenti."
-  2: [k(273, [H + 1.8, 1.5, 1.6], [H - 3.45, 1.3, 0.72], 50, 0.0005, { fov: 46, roll: 0.03 })],
+  2: [k(273, [H + 1.9, 2.0, 1.2], [H - 2.9, 1.3, 0.95], 50, 0.0005, { fov: 46, roll: 0.03 })],
   // 3: high and wide from the west: neighbours pour out; then down onto pale Pak Slamet
   3: [k(506, [H - 14.3, 7.4, -2.15], [H - 4.7, 1.6, 0.43], 40, 0.0008, { fov: 48 })],
   // 4: the photos, then the bowl up close
-  4: [k(820, [H - 8.8, 2.3, 0.0], [H - 3.4, 1.55, 0.85], 30, 0.0005, { fov: 42 }), k(990, [H - 7.1, 1.7, -0.5], [H - 4.75, 1.3, 0.42], 40, 0.0010, { fov: 38 }), k(1105, [H - 8.8, 2.3, 0.0], [H - 3.4, 1.55, 0.85], 50, 0.0, { fov: 42 })],
+  4: [k(820, [H - 8.8, 2.3, 0.0], [H - 3.4, 1.55, 0.85], 30, 0.0005, { fov: 42 }), k(990, [H - 7.8, 1.75, -0.7], [H - 4.98, 1.3, 0.3], 40, 0.0008, { fov: 38 }), k(1105, [H - 8.8, 2.3, 0.0], [H - 3.4, 1.55, 0.85], 50, 0.0, { fov: 42 })],
   // 5: "Sekarang ujian praktik": on Pak RT, then climb high to see the route to the mango tree
   5: [k(1173, [H - 6.6, 2.1, 0.1], [H - 3.3, 1.6, 1.0], 30, 0.0008, { fov: 42 }), k(1300, [H - 9.9, 8.2, 2.6], [H + 1.96, 1.14, -0.56], 60, 0.0006, { fov: 50 })],
   // 6: the exam from up high, then low at the chalk line as the cart stops on it
-  6: [k(1409, [H - 9.9, 8.2, 2.6], [H + 1.96, 1.14, -0.56], 0, 0.0006, { fov: 50 }), k(1580, [H - 0.3, 1.8, -1.75], [H + 0.4, 0.25, 0.9], 45, 0.0004, { fov: 50, roll: 0.03 }), k(1662, [H + 3.6, 1.25, -1.75], [H + 1.3, 1.1, 0.4], 34, 0.0004, { fov: 48 })],
+  6: [k(1409, [H - 9.9, 8.2, 2.6], [H + 1.96, 1.14, -0.56], 0, 0.0006, { fov: 50 }), k(1580, [H - 0.3, 1.8, -1.75], [H + 0.4, 0.25, 0.9], 45, 0.0004, { fov: 50, roll: 0.03 }), k(1662, [H + 4.9, 1.35, -1.75], [H + 1.75, 1.1, 0.35], 34, 0.0004, { fov: 48 })],
   // 7: "Bagus. Sekarang klaksonnya." Ting! Ting!
-  7: [k(1700, [H + 4.83, 1.6, 0.77], [H + 1.8, 1.4, 0.6], 40, 0.0004, { fov: 44 })],
+  7: [k(1700, [H + 5.8, 1.65, 0.9], [H + 1.8, 1.4, 0.55], 40, 0.0004, { fov: 44 })],
   // 8: the laminated card handed over; the twist card up front
   8: [k(1948, [H + 4.56, 1.6, -2.14], [H + 1.73, 1.37, 0.69], 30, 0.0004, { fov: 44 })],
   // 9: dusk: crane down from above the corner to the queue under the lamp
@@ -96,7 +96,10 @@ const CAMS: Record<number, Key[]> = {
 /** frames the camera takes to glide from the previous shot's framing to this one (same place + light, no crossfade) */
 export const BLEND = 28;
 export const blends = (id: number) => id > 1 && !XFADE[id] && SHOTS[id - 2].place === SHOTS[id - 1].place && SHOTS[id - 2].day === SHOTS[id - 1].day;
+/** demo stills only: camera override by frame (empty in the real video) */
+export const DEMO: Record<number, Cam> = {};
 export const camAt = (id: number, f: number): Cam => {
+  if (DEMO[f]) return DEMO[f];
   const cur = run(CAMS[id], f);
   const a = SHOTS[id - 1].a;
   if (blends(id) && f < a + BLEND) return mix(run(CAMS[id - 1], f), cur, glide((f - a + 1) / (BLEND + 1)));

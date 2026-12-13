@@ -451,7 +451,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["wipe", number] | ["hold", number] | ["hold", number, number, number, number, number] | ["grab", number, number] | ["item", number, number];
+export type Prop = null | "icecream" | "shako" | ["push", number, number, number, number] | ["hammer", number] | ["wipe", number] | ["hold", number] | ["hold", number, number, number, number, number] | ["grab", number, number] | ["item", number, number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -466,6 +466,8 @@ export type FrontOpts = {
   seat?: number;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
+  /** seen from behind: no face, hair / cap over the back of the head, hands and held things hidden by the body */
+  back?: boolean;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -482,7 +484,7 @@ const holdAt = (prop: (string | number)[], cx: number, cy: number, HH: number): 
 };
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, seat,
-    light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, back = false } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -597,6 +599,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const s0: P2 = [tcx - 0.75 * T.a, torsoBot - 0.2 * HH];
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
+  if (Array.isArray(prop) && prop[0] === "push") {   // both hands on the cart's handle grips: exact canvas points (projected from the 3D cart)
+    arms.length = 0;
+    const g: P2[] = [[prop[1], prop[2]], [prop[3], prop[4]]].sort((a, b) => a[0] - b[0]) as P2[];
+    for (const side of [-1, 1]) { const S = sh(side), Hd: P2 = g[side < 0 ? 0 : 1];
+      arms.push({ pts: [S, [tcx + side * (1.25 * T.a + 8 * u), (S[1] + Hd[1]) / 2 + 0.1 * HH], Hd], front: true }); }
+  }
+  if (back) for (const a of arms) a.front = false;
   for (const a of arms) if (!a.front) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
@@ -617,7 +626,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-      for (let i = 0; i < 4; i++) {
+      if (back) p.stroke([[tcx, chin + 0.1 * HH], [tcx, torsoBot - 0.05 * HH]], 1.4 * u, shade(o.jacket, 0.72));   // back seam
+      else for (let i = 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
@@ -627,13 +637,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.inkRing(tp, ow, thick);
   }
   // in front of the body: hands holding props
-  if (Array.isArray(prop) && prop[0] === "hold" && (prop.length < 6 || prop[5])) { // the bungkus: brown paper diamond, red rubber band
+  if (!back && Array.isArray(prop) && prop[0] === "hold" && (prop.length < 6 || prop[5])) { // the bungkus: brown paper diamond, red rubber band
     const [cx, cy] = holdAt(prop, tcx, chin + 0.6 * HH, HH), rw = 0.62 * T.a, rh = 0.36 * T.a;
     p.poly([[cx - rw, cy], [cx, cy - rh], [cx + rw, cy], [cx, cy + rh]], "#b8864e", 2.6 * u);
     p.stroke([[cx - 0.55 * rw, cy - 0.45 * rh], [cx + 0.55 * rw, cy + 0.45 * rh]], 3.2 * u, "#d8261f");
     p.stroke([[cx - 0.55 * rw, cy + 0.45 * rh], [cx + 0.55 * rw, cy - 0.45 * rh]], 3.2 * u, "#d8261f");
   }
-  if (Array.isArray(prop) && prop[0] === "item" && prop[1] !== 1) {
+  if (!back && Array.isArray(prop) && prop[0] === "item" && prop[1] !== 1) {
     const cx = tcx, cy = chin + 0.6 * HH + prop[2] * 0.08 * HH;
     if (prop[1] === 0) { // white bowl with the red rooster
       const rw = 0.62 * T.a, rh = 0.26 * T.a;
@@ -688,10 +698,37 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
+  if (back) { backHead(p, o, hp, H, 300, hc, light); p.rot = null; return; }
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "peci" && o.hat !== "kerudung";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", opts.say ?? 0, opts.shape ?? 0);
   p.rot = null;
+};
+
+/** the back of the head: hair down to the nape (cap / peci on top of it), or the whole kerudung; no face */
+const backHead = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, light: number) => {
+  const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, ow = 0.85 * 5 * u;
+  const region = (cut: number, k = 1.03) => {
+    const keep = (_x: number, y: number) => y < cut, n = hp.length;
+    const s = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
+    return [...hp.slice(s), ...hp.slice(0, s)].filter(([x, y]) => keep(x, y)).map(([x, y]) => [cx + (x - cx) * k, hc + (y - hc) * k] as P2);
+  };
+  if (o.hat === "kerudung") { const r = region(hc + 1.2 * H.b, 1.1); p.shadedFill(r, o.cap!, mul(o.cap!, SH_CLOTH), light, H.a); p.poly(r, null, ow); return; }
+  const hair = o.hat === "hair" ? o.hair! : o.hair ?? "#1e1a1c";
+  const hr = region(hc + 0.8 * H.b);
+  if (hr.length > 2) {
+    const [x0, y0] = hr[hr.length - 1], [x1, y1] = hr[0];
+    for (let i = 1; i < 6; i++) hr.push([x0 + ((x1 - x0) * i) / 6, y0 + ((y1 - y0) * i) / 6 + (i % 2 ? 4 * u : 0)]);
+    const hc2 = mix(hair, "#8a7480", 0.4);
+    p.shadedFill(hr, hc2, mul(hc2, SH_FELT), light, H.a, 0.35); p.poly(hr, null, ow);
+    for (const s of [-1, 0, 1]) p.stroke([[cx + s * 14 * u, hc - 0.1 * H.b], [cx + s * 10 * u, hc + 0.45 * H.b]], 1.2 * u, mix(hc2, "#ffffff", 0.18));   // a few hair strands
+  }
+  for (const s of [-1, 1]) p.ell(cx + s * 0.97 * H.a, hc + 0.18 * H.b, 6 * u, 9 * u, o.skin ?? SKIN, 2.2 * u);   // ears
+  if (o.hat === "cap" || o.hat === "peci") {
+    const cr = region(crown + (o.hat === "cap" ? 0.3 : 0.4) * HH, 1.05);
+    if (cr.length > 2) { p.shadedFill(cr, o.cap!, mul(o.cap!, SH_FELT), light, H.a, 0.35); p.poly(cr, null, ow); }
+    if (o.hat === "cap") { const y = crown + 0.27 * HH; p.arc(cx, y, 9 * u, 4 * u, 180, 360, 1.6 * u); }   // the adjuster gap at the back
+  }
 };
 
 export type SideOpts = {

@@ -109,6 +109,8 @@ export class Fx {
 export type Place = {
   key: string; draw: (p: Pen) => void; x: number; y: number; z: number;
   who?: string; h?: number; scale?: number; mirror?: boolean; yaw?: number; geo?: "body" | "swing"; roll?: number; size?: [number, number, number];
+  /** move the card this many metres toward the lens (kept the same size on screen): the body's thickness, so a thing just behind the person never cuts through the flat card */
+  nudge?: number;
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean; hud?: boolean };
 /** sun = world direction TOWARD the sun (optional: when absent the scene's shadow-casting light is used) */
@@ -154,7 +156,7 @@ const light2D = (cam: CamInfo, mirror: boolean) => {
 const viewOf = (cam: CamInfo, x: number, z: number, dx: number, dz: number) => {
   const tx = cam.pos.x - x, tz = cam.pos.z - z, tl = Math.hypot(tx, tz) || 1;
   const c = (tx * dx + tz * dz) / tl;
-  return { side: c < 0.57, mirror: dx * cam.right.x + dz * cam.right.z < 0, fs: Math.round(Math.sqrt(Math.max(0, 1 - c * c)) * 20) / 20 };
+  return { side: Math.abs(c) < 0.57, back: c <= -0.57, mirror: dx * cam.right.x + dz * cam.right.z < 0, fs: Math.round(Math.sqrt(Math.max(0, 1 - c * c)) * 20) / 20 };
 };
 
 // ---------------- life: blinks and reaction timing ----------------
@@ -179,11 +181,11 @@ const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" 
 
 type Who = { i: number; o: Outfit; okey: string };
 /** one character drawing in the 600 x 1000 design space, sized by distance, lit from the scene's sun */
-const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place & { tierKey: string } => {
+const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean; back?: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place & { tierKey: string } => {
   const d = cam.pos.distanceTo(tmp.set(x, y + 1.2, z)) / scale;
   const [w, h, k] = tier(d);
   const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = seedOf(who.i);
-  const f2: FrontOpts = { ...fo, light, seed }, s2: SideOpts = { ...so, light, seed };
+  const f2: FrontOpts = { ...fo, light, seed, back: !view.side && !!view.back }, s2: SideOpts = { ...so, light, seed };
   const key = view.side ? `S|${who.okey}|${fkey(s2)}` : `F|${who.okey}|${fkey(f2)}`;
   return {
     key, x, y, z, scale, mirror, tierKey: `${w}`,
@@ -214,7 +216,23 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 };
 
 
-export type Stage = { places: Place[]; fx: FxPlace[] };
+/** canvas point on a card standing at c (x, z) where the world point q appears from the camera */
+const onCard = (cam: CamInfo, c: [number, number], q: [number, number, number]): [number, number] => {
+  const P = cam.pos, nx = P.x - c[0], nz = P.z - c[1];
+  const dx = q[0] - P.x, dy = q[1] - P.y, dz = q[2] - P.z;
+  const t = ((c[0] - P.x) * nx + (c[1] - P.z) * nz) / (dx * nx + dz * nz || 1e-6);
+  const X = P.x + t * dx, Y = P.y + t * dy, Z = P.z + t * dz;
+  const lat = (X - c[0]) * cam.right.x + (Z - c[1]) * cam.right.z;
+  return [Math.round(300 + lat / SU), Math.round(975 - Y / SU)];
+};
+/** Pak Slamet's hands on the two grips of the 3D cart's handle (cart3d.ts: crossbar at local x -1.17, z +-0.27, 0.93 m up) */
+const pushProp = (cam: CamInfo, me: [number, number], cx: number, cz: number, dir: [number, number]): FrontOpts["prop"] => {
+  const gx = cx - dir[0] * 1.17, gz = cz - dir[1] * 1.17, px = -dir[1], pz = dir[0];
+  const a = onCard(cam, me, [gx + px * 0.33, 0.935, gz + pz * 0.33]), b = onCard(cam, me, [gx - px * 0.33, 0.935, gz - pz * 0.33]);
+  return ["push", a[0], a[1], b[0], b[1]];
+};
+export type CartPose = { x: number; z: number; dx: number; dz: number; roll: number; sim: boolean };
+export type Stage = { places: Place[]; fx: FxPlace[]; cart?: CartPose };
 // ---------------- tokoh ----------------
 const RT: Outfit = { jacket: "#8a5a2e", pants: "#1e1a1c", boots: "#5a3b2a", hat: "peci", cap: "#1e1a1c", moustache: "#1e1a1c", skin: SKINS[2], buttons: "#e8c45a", build: "stout" };
 const SLAMET: Outfit = { jacket: "#f4f1ea", dress: "#2f6fd0", pants: "#3d4466", boots: "#2a1d16", hat: "cap", cap: "#8a8e98", skin: SKINS[3] };
@@ -233,25 +251,27 @@ export const REQUIRED: Record<number, string[]> = {
 export const REQ_FROM: Record<number, number> = { 3: 640, 9: 2560 };
 
 const FRONT = { side: false, mirror: false };
-type Opt = { expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number; prop?: FrontOpts["prop"]; seat?: number };
+type Opt = { face?: [number, number]; expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number; prop?: FrontOpts["prop"]; seat?: number };
 /** sitting on a 48 cm bench: torso bottom 195 design units above the soles (hip on the seat, feet on the floor); the card stands at the front edge of the seat */
 const SEAT = 195, SEAT_DZ = 0.26;
 const put = (out: Stage, cam: CamInfo, t: number, i: number, who: string, o: Outfit, okey: string, p: V3, opt: Opt, scale = 1, noBlob = false) => {
   const fo: FrontOpts = { mode: opt.mode ?? "stand", expr: opt.expr, look: opt.look ?? 0, facing: opt.facing ?? 0, wave: opt.wave,
     headTilt: opt.headTilt ?? 0, tilt: opt.tilt ?? 0, phase: opt.phase ?? 0, blink: lidAt(t, i), say: opt.say, shape: opt.shape, prop: opt.prop, seat: opt.seat };
-  const pl = person(cam, { i, o, okey }, p[0], p[1], p[2], FRONT, fo, {}, scale) as Place; pl.who = who; pl.h = (opt.mode === "sit" ? 1.25 : o.build === "kid" ? 1.4 : 1.95) * 1;
+  // facing a known way (face = world direction): side / back drawing when the camera is beside or behind them
+  const v = opt.face && opt.mode !== "sit" ? viewOf(cam, p[0], p[2], opt.face[0], opt.face[1]) : FRONT;
+  const pl = person(cam, { i, o, okey }, p[0], p[1], p[2], v, fo, { mode: "stand", expr: opt.expr, blink: lidAt(t, i) }, scale) as Place; pl.who = who; if (who === "slamet") pl.nudge = 0.22; pl.h = (opt.mode === "sit" ? 1.25 : o.build === "kid" ? 1.4 : 1.95) * 1;
   out.places.push(pl);
   if (!noBlob) blob(out, p[0], p[1], p[2], scale);
 };
 /** a walker or runner: side view when crossing the camera's view, front view when coming at it */
-const go = (out: Stage, cam: CamInfo, t: number, i: number, who: string, o: Outfit, okey: string, p: V3, dir: [number, number], opt: { expr?: Expr; rate?: number; ph0?: number; stride?: number; scale?: number } = {}) => {
+const go = (out: Stage, cam: CamInfo, t: number, i: number, who: string, o: Outfit, okey: string, p: V3, dir: [number, number], opt: { expr?: Expr; rate?: number; ph0?: number; stride?: number; scale?: number; prop?: FrontOpts["prop"] } = {}) => {
   const v = viewOf(cam, p[0], p[2], dir[0], dir[1]), rate = opt.rate ?? 2;
   const ph = Math.round((((t * rate + (opt.ph0 ?? 0)) % 1) + 1) % 1 * 8) / 8, ex = opt.expr ?? "neutral";
-  const fo: FrontOpts = { mode: "march", expr: ex, phase: ph, blink: lidAt(t, i) };
+  const fo: FrontOpts = { mode: "march", expr: ex, phase: ph, blink: lidAt(t, i), prop: opt.prop };
   const so: SideOpts = { mode: "march", expr: ex, phase: ph, stride: (opt.stride ?? 1.3) * Math.max(0.45, v.fs), blink: lidAt(t, i) };
   const bob = Math.abs(Math.sin((t * rate + (opt.ph0 ?? 0)) * Math.PI * 2)) * 0.04;
   const sc = opt.scale ?? 1;
-  const pl = person(cam, { i, o, okey }, p[0], p[1] + bob, p[2], v, fo, so, sc) as Place; pl.who = who; pl.h = o.build === "kid" ? 1.4 : 1.95;
+  const pl = person(cam, { i, o, okey }, p[0], p[1] + bob, p[2], v, fo, so, sc) as Place; pl.who = who; if (who === "slamet") pl.nudge = 0.22; pl.h = o.build === "kid" ? 1.4 : 1.95;
   out.places.push(pl);
   blob(out, p[0], p[1], p[2], sc);
 };
@@ -367,6 +387,10 @@ const cartDir = (f: number): [number, number] => {
     if (l > 0.01) return [dx / l, dz / l]; }
   return [1, 0];
 };
+const steam = (p: Pen) => { const g = p.g; g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 14; g.lineCap = "round";
+  for (const dx of [-40, 0, 40]) { g.beginPath(); g.moveTo(128 + dx, 240); g.bezierCurveTo(100 + dx, 180, 156 + dx, 120, 128 + dx, 40); g.stroke(); } };
+/** metres the cart has rolled by frame f (turns the wheels) */
+const cartRoll = (f: number) => { let d = 0; for (let k = 2; k <= f; k += 2) { const a = trackAt(CART, k), b = trackAt(CART, k - 2); d += Math.hypot(a.x - b.x, a.z - b.z); } return d; };
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1], t = f / FPS;
@@ -380,11 +404,12 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   if (s.day === 1) {
     // ---- sore itu: gerobak masuk, diberhentikan, difoto, ujian praktik, kartu SIM ----
     const c = trackAt(CART, f), dir = cartDir(f);
-    card(out, f >= 2030 ? "cartS" : "cart", 512, 448, gerobak(f >= 2030), H + c.x, 0.79, c.z, 1.85, 1.62);
-    const sx = c.x - dir[0] * 1.15, sz = c.z - dir[1] * 1.15 + 0.12;     // Pak Slamet behind the handle
+    out.cart = { x: H + c.x, z: c.z, dx: dir[0], dz: dir[1], roll: cartRoll(f), sim: f >= 2030 };
+    card(out, "steam", 256, 256, steam, H + c.x + dir[0] * 0.44, 1.75, c.z + dir[1] * 0.44, 0.5, 0.55, true);
+    const sx = c.x - dir[0] * 1.38, sz = c.z - dir[1] * 1.38;     // Pak Slamet behind the handle
     const sex = ex(f, [[0, "smile"], [330, "shock"], [692, "nervous"], [1409, "stern"], [1640, "relief_open"], [1817, "grin"], [2104, "shock"], [2226, "laugh"]]);
     const sp: FrontOpts["prop"] = f >= 975 && f < 1190 ? ["item", 0, 0] : f >= 1800 && f < 1915 ? ["item", 0, Math.round(Math.abs(Math.sin(f * 0.55)) * 2) / 2] : f >= 2000 ? ["item", 2, 0] : null;
-    if (c.mv) go(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], dir, { expr: sex, rate: c.sp > 1.5 ? 2.2 : 1.6, stride: 1.0 });
+    if (c.mv) go(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], dir, { expr: sex, rate: c.sp > 1.5 ? 2.2 : 1.6, stride: 1.0, prop: pushProp(cam, [sx, sz], H + c.x, c.z, dir) });
     else put(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], { expr: sex, look: 1, ...wob(2), prop: sp, ...talk("slamet", f) });
     // Pak RT in front of the pos ronda; walks up to hand over the card
     const rt = trackAt([[0, H - 2.0, 1.45], [1660, H - 2.0, 1.45], [1700, H - 0.6, 1.5], [1950, H - 0.6, 1.5], [1985, H + 2.0, 1.35]], f);
@@ -423,13 +448,14 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   } else {
     // ---- menjelang malam: gerobak resmi mangkal di bawah pohon mangga ----
     const M = MANGGA, C = CART_MANGGA;
-    card(out, "cartS", 512, 448, gerobak(true), H + C[0], 0.79, C[1], 1.85, 1.62);
-    put(out, cam, t, 2, "slamet", SLAMET, "slamet", [H + C[0] + 1.25, 0, C[1] + 0.2], { expr: ex(f, [[0, "grin"], [2667, "smile"], [2755, "laugh"]]), look: -1, ...wob(2), ...talk("slamet", f), prop: ["item", 0, 0] });
+    out.cart = { x: H + C[0], z: C[1], dx: 1, dz: 0, roll: 0, sim: true };
+    card(out, "steam", 256, 256, steam, H + C[0] + 0.44, 1.75, C[1], 0.5, 0.55, true);
+    put(out, cam, t, 2, "slamet", SLAMET, "slamet", [H + C[0] + 1.25, 0, C[1] + 0.2], { expr: ex(f, [[0, "grin"], [2667, "smile"], [2755, "laugh"]]), look: -1, ...wob(2), ...talk("slamet", f), prop: ["item", 0, 0], face: [0.3, 1] });
     put(out, cam, t, 7, "haji", HAJI, "haji", [H + M.x - 1.4, 0, M.z + 1.2 + SEAT_DZ], { expr: ex(f, [[0, "smile_closed"], [2590, "smile"], [2860, "laugh"]]), mode: "sit", seat: SEAT, look: -1, headTilt: f > 2595 && f < 2630 ? 9 : sw(7) });
     put(out, cam, t, 1, "rt", RT, "rt", [H + 4.4, 0, -5.6], { expr: ex(f, [[0, "smile"], [2755, "laugh"], [2900, "grin"]]), look: 1, ...wob(1), ...talk("rt", f) });
     const queue: [string, Outfit, string, number, number, FrontOpts["prop"]][] = [
       ["darmi", DARMI, "darmi", 6.1, -4.0, ["item", 0, 0]], ["bimo", BIMO, "bimo", 6.7, -3.7, null], ["warga", WARGA(0), "w0", 7.3, -3.4, null], ["warga", WARGA(1), "w1", 7.9, -3.1, null]];
-    queue.forEach(([who, o, key, x, z, pr], q) => put(out, cam, t, 3 + q, who, o, key, [H + x, 0, z], { expr: f > 2830 ? "laugh" : "grin", look: 1, ...wob(3 + q), prop: pr }));
+    queue.forEach(([who, o, key, x, z, pr], q) => put(out, cam, t, 3 + q, who, o, key, [H + x, 0, z], { expr: f > 2830 ? "laugh" : "grin", look: 1, ...wob(3 + q), prop: pr, face: [6.55 - x, -6.0 - z] }));
     put(out, cam, t, 9, "burt", BURT, "burt", [H + 5.0, 0, -7.0], { expr: "smile", look: -1, ...wob(9) });
     if (f >= 2520) prop("nomor", nomor, H + 5.05, 1.12, -4.0, 0.32, 0.32);
     put(out, cam, t, 10, "rina", RINA, "rina", [H + 8.3, 0, -5.2], { expr: "grin", look: -1, ...wob(10) });
