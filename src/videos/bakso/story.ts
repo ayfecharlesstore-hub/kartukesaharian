@@ -123,13 +123,8 @@ export const camAt = (id: number, f: number): Cam => {
 // ---------------- lens: depth of field only where there is a subject (close-ups, mediums) ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 const at = (x: number, y: number, z: number) => () => [x, y, z] as V3;
-export const DOF: Dof[] = [
-  { f: 0, cInf: 0 }, { f: 273, cInf: 7, focus: at(H - 2.4, 1.5, 1.2) }, { f: 506, cInf: 0 }, { f: 690, dur: 40, cInf: 7, focus: at(H - 4.2, 1.3, 0.3) },
-  { f: 820, cInf: 8, focus: at(H - 2.4, 1.5, 1.0) }, { f: 990, dur: 30, cInf: 12, focus: at(H - 4.0, 1.2, 0.3) }, { f: 1173, cInf: 7, focus: at(H - 2.4, 1.5, 1.0) },
-  { f: 1270, dur: 40, cInf: 0 }, { f: 1600, dur: 40, cInf: 7, focus: at(H + 0.3, 0.8, 0.2) }, { f: 1700, cInf: 9, focus: at(H + 0.4, 1.4, 0.5) },
-  { f: 1948, cInf: 9, focus: at(H + 0.2, 1.4, 0.6) }, { f: 2265, cInf: 0 }, { f: 2330, dur: 60, cInf: 7, focus: at(H + 5.4, 1.2, -6.4) },
-  { f: 2667, cInf: 10, focus: at(H + 5.3, 1.4, -6.2) }, { f: 2903, dur: 60, cInf: 0 },
-];
+// no blur at all (user's choice, 13 Dec 2026): every frame sharp
+export const DOF: Dof[] = [{ f: 0, cInf: 0 }];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
   const d = DOF[i], p = DOF[Math.max(0, i - 1)];

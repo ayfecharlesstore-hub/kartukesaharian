@@ -395,6 +395,8 @@ const steam = (p: Pen) => { const g = p.g; g.strokeStyle = "rgba(255,255,255,0.8
   for (const dx of [-40, 0, 40]) { g.beginPath(); g.moveTo(128 + dx, 240); g.bezierCurveTo(100 + dx, 180, 156 + dx, 120, 128 + dx, 40); g.stroke(); } };
 /** metres the cart has rolled by frame f (turns the wheels) */
 const cartRoll = (f: number) => { let d = 0; for (let k = 2; k <= f; k += 2) { const a = trackAt(CART, k), b = trackAt(CART, k - 2); d += Math.hypot(a.x - b.x, a.z - b.z); } return d; };
+/** spoon on the bowl for "Ting! Ting!": wind up over 6 frames, strike ON the word frame, rebound over 4 */
+const tapAt = (f: number) => { let k = 0; for (const h of [1817, 1841]) { const d = f - h; if (d >= -6 && d <= 0) k = Math.max(k, 1 + d / 6); else if (d > 0 && d <= 4) k = Math.max(k, 1 - d / 4); } return Math.round(k * 10) / 10; };
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1], t = f / FPS;
@@ -412,7 +414,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     card(out, "steam", 256, 256, steam, H + c.x + dir[0] * 0.44, 1.75, c.z + dir[1] * 0.44, 0.5, 0.55, true);
     const sx = c.x - dir[0] * 1.38, sz = c.z - dir[1] * 1.38;     // Pak Slamet behind the handle
     const sex = ex(f, [[0, "smile"], [330, "shock"], [692, "nervous"], [1409, "stern"], [1640, "relief_open"], [1817, "grin"], [2104, "shock"], [2226, "laugh"]]);
-    const sp: FrontOpts["prop"] = f >= 975 && f < 1190 ? ["item", 3, 0] : f >= 1800 && f < 1915 ? ["item", 0, Math.round(Math.abs(Math.sin(f * 0.55)) * 2) / 2] : f >= 2000 ? ["item", 2, 0] : null;
+    const sp: FrontOpts["prop"] = f >= 975 && f < 1190 ? ["item", 3, 0] : f >= 1800 && f < 1915 ? ["item", 4, tapAt(f)] : f >= 2000 ? ["item", 2, 0] : null;
     if (c.mv) go(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], dir, { expr: sex, rate: c.sp > 1.5 ? 2.2 : 1.6, stride: 1.0, prop: pushProp(cam, [sx, sz], H + c.x, c.z, dir) });
     else put(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], { expr: sex, look: 1, ...wob(2), prop: sp, ...talk("slamet", f) });
     // Pak RT in front of the pos ronda; walks up to hand over the card

@@ -575,6 +575,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push(back   // from behind: the phone up beside the head, its screen toward us
         ? { pts: [S, [tcx + 1.3 * T.a + 12 * u, S[1] + 0.05 * HH], [tcx + 0.98 * T.a + 10 * u, chin - 0.32 * HH]], front: true }
         : { pts: [S, [tcx + 1.35 * T.a + 14 * u, S[1] + 0.3 * HH], [tcx + 1.05 * T.a + 10 * u, chin + 0.02 * HH]], front: true });
+    } else if (Array.isArray(prop) && prop[0] === "item" && prop[1] === 4) {   // tapping the bowl: left hand holds it, right hand strikes the rim with a spoon
+      arms.length = 0;
+      const k = prop[2], SL = sh(-1), SR = sh(1);
+      const bx = tcx - 0.3 * T.a, by = chin + 0.46 * HH, rw = 0.85 * T.a, rh = 0.36 * T.a;   // bowl (same numbers as the drawing below)
+      const BL: P2 = [bx - 0.25 * rw, by + rh * 0.95];
+      arms.push({ pts: [SL, [tcx - 1.2 * T.a - 6 * u, SL[1] + 0.3 * HH], BL], front: true });
+      const rim: P2 = [bx + 0.55 * rw, by - rh * 0.4];
+      const up: P2 = [tcx + 1.05 * T.a + 10 * u, chin - 0.12 * HH], hit: P2 = [rim[0] + 22 * u, rim[1] - 14 * u];
+      const HR: P2 = [up[0] + (hit[0] - up[0]) * k, up[1] + (hit[1] - up[1]) * k];
+      arms.push({ pts: [SR, [tcx + 1.25 * T.a + 8 * u, (SR[1] + HR[1]) / 2 + 0.1 * HH], HR], front: true });
     } else if (Array.isArray(prop) && prop[0] === "item") {        // a bowl (0) or a card (2) held with both hands at the chest
       arms.length = 0;
       for (const side of [-1, 1]) { const S = sh(side), Hd: P2 = [tcx + side * 0.36 * T.a, chin + 0.64 * HH + prop[2] * 0.08 * HH];
@@ -647,7 +657,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   if (!back && Array.isArray(prop) && prop[0] === "item" && prop[1] !== 1) {
     const cx = tcx, cy = chin + 0.6 * HH + prop[2] * 0.08 * HH;
-    if (prop[1] === 3) { // a full bowl: bakso urat (lumpy, with tendon bits) on noodles, a little broth, celery
+    if (prop[1] === 4) { // the empty bowl held a little to the left, struck by the spoon
+      const bx = tcx - 0.3 * T.a, by = chin + 0.46 * HH, rw = 0.85 * T.a, rh = 0.36 * T.a;
+      p.poly([[bx - rw, by - rh * 0.4], [bx + rw, by - rh * 0.4], [bx + rw * 0.7, by + rh], [bx - rw * 0.7, by + rh]], "#fbfaf6", 2.6 * u);
+      p.poly([[bx - 0.18 * rw, by - 0.05 * rh], [bx + 0.05 * rw, by - 0.25 * rh], [bx + 0.2 * rw, by + 0.15 * rh], [bx - 0.1 * rw, by + 0.45 * rh]], "#d8261f", 0);
+      p.stroke([[bx - rw, by - rh * 0.4], [bx + rw, by - rh * 0.4]], 3 * u, "#3a8adf");
+    } else if (prop[1] === 3) { // a full bowl: bakso urat (lumpy, with tendon bits) on noodles, a little broth, celery
       const rw = 0.78 * T.a, rh = 0.32 * T.a, top = cy - rh * 0.4;
       for (const [bx, by, r] of [[-0.42, -0.55, 0.3], [0.08, -0.75, 0.34], [0.5, -0.5, 0.28], [-0.12, -0.35, 0.26]] as const) {
         const X = cx + bx * rw, Y = top + by * rh * 1.4, R = r * rw;
@@ -686,6 +701,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop) && (prop[0] === "hold" || prop[0] === "grab" || prop[0] === "item")) {
       p.dot(hx, hy, 5.5 * u);
+      if (prop[0] === "item" && prop[1] === 4 && a === arms[1]) {   // the spoon in the right hand, its bowl end on the rim at the strike
+        const k = prop[2], tip: P2 = [hx - 22 * u, hy + 14 * u];
+        p.stroke([[hx + 6 * u, hy - 4 * u], tip], 3.2 * u, "#c8ccd4");
+        p.ell(tip[0] - 3 * u, tip[1] + 2 * u, 7 * u, 4.5 * u, "#c8ccd4", 1.8 * u);
+        p.dot(hx, hy, 5.5 * u);
+        if (k > 0.92) for (let r = 0; r < 6; r++) { const a2 = (r / 6) * Math.PI * 2;   // the "ting": a little burst at the rim
+          p.stroke([[tip[0] + Math.cos(a2) * 10 * u, tip[1] + Math.sin(a2) * 10 * u], [tip[0] + Math.cos(a2) * 20 * u, tip[1] + Math.sin(a2) * 20 * u]], 2.4 * u, "#f0c43a"); }
+      }
       if (prop[0] === "item" && prop[1] === 1) {   // the phone, held up beside the face, screen toward Pak Slamet
         p.poly([[hx - 15 * u, hy - 26 * u], [hx + 15 * u, hy - 26 * u], [hx + 15 * u, hy + 22 * u], [hx - 15 * u, hy + 22 * u]], "#2b2b30", 2.6 * u);
         p.poly([[hx - 11 * u, hy - 21 * u], [hx + 11 * u, hy - 21 * u], [hx + 11 * u, hy + 15 * u], [hx - 11 * u, hy + 15 * u]], "#7fc4ff", 0);
