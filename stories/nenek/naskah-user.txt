@@ -1,0 +1,106 @@
+CALON VIDEO #24 - OH TERNYATA (TWIST HARU)
+
+JUDUL
+Nenek Itu Menyiram Bunga di Pot yang Sudah Mati
+
+NASKAH NARASI UNTUK TTS GOOGLE AI STUDIO
+Tag di dalam kurung sudut <...> adalah penanda gaya bicara untuk TTS Google AI Studio, bukan untuk dibaca.
+Target narasi 60-80 detik, maksimal 100 kata.
+
+<warm storytelling voice, relaxed pace> Setiap pagi, Nenek Waginem menyiram melati di pot teras rumahnya.
+<curious, slightly puzzled> Padahal bunga itu sudah lama mati, daunnya gugur semua.
+<whispering, gossipy tone> Warga berbisik, <soft chuckle> "Bunganya saja sudah tidak ada."
+<young female voice, concerned> Sinta, cucunya, bertanya, "Nek, kenapa masih disiram?"
+<calm, soft older female voice> Nenek tersenyum. "Sudah, jangan dipikirkan."
+<suspenseful, hushed voice> Sinta mendengar Nenek berbisik, <trembling older female voice> "Kamu jangan lupa jalan pulang."
+<emotional, nostalgic, slower pace> Ternyata melati itu ditanam anak bungsunya sebelum merantau. "Bu, kalau melati ini berbunga, berarti saya pulang."
+<soft, moved> Bunganya mati, tapi menyiramnya adalah cara Nenek menunggu.
+<joyful, bright tone> Anaknya pulang membawa bibit melati baru dengan senyum paling lebar.
+<warm, tender closing> Yang disiram Nenek bukan bunga mati, melainkan harapan.
+<friendly closing, inviting> Pernahkah kamu menunggu seseorang dengan cara yang tak dimengerti orang lain?
+
+RINCIAN KARAKTER
+
+1. Nenek Waginem - tokoh utama
+   Usia 72 tahun. Wajah keriput ramah, rambut putih disanggul rapi, mata teduh.
+   Pakaian: kebaya cokelat muda, kain batik, selendang tipis di bahu.
+   Ciri khas: membawa gayung kecil dan mengelap pot tanah liat dengan ujung kebaya.
+   Ekspresi: tenang saat menyiram, tersenyum menghindar saat ditanya, bergetar haru saat anaknya pulang.
+
+2. Sinta - cucu Nenek, sudut pandang penonton
+   Usia 24 tahun. Wajah oval, rambut hitam panjang diikat.
+   Pakaian: kaos krem, celana jeans, sandal.
+   Ciri khas: membawa ponsel, awalnya sibuk dan praktis, lama-lama ikut menunggu di teras.
+   Ekspresi: heran dan khawatir di awal, terdiam terharu di akhir.
+
+3. Bambang - anak bungsu Nenek yang merantau
+   Usia 40 tahun. Wajah lelah tapi lega, kulit sawo matang.
+   Pakaian: kemeja biru pudar, celana panjang hitam, tas ransel besar.
+   Ciri khas: menyeret koper dan membawa bibit melati dalam pot kecil.
+   Muncul di flashback singkat menanam melati, dan di akhir saat pulang.
+
+4. Bu Painem - tetangga sebelah rumah
+   Usia 58 tahun. Wajah bulat, rambut disanggul.
+   Pakaian: daster bunga hijau.
+   Ciri khas: membawa sapu lidi, suka berbisik penasaran di warung kopi.
+   Peran: mewakili warga yang menganggap kebiasaan Nenek aneh.
+
+5. Mas Joko - penjual bunga di pasar
+   Usia 35 tahun. Wajah ramah, topi pet.
+   Pakaian: kaos abu-abu, celemek cokelat.
+   Ciri khas: gerobak penuh pot bunga warna-warni.
+   Peran: menawarkan bunga baru ke Sinta, menunjukkan bedanya bunga baru dan pot lama Nenek.
+
+6. Dafa - anak tetangga
+   Usia 8 tahun. Rambut hitam pendek, wajah ceria.
+   Pakaian: kaos merah, celana pendek cokelat.
+   Ciri khas: bermain kelereng di gang, pertama melihat Bambang pulang dan berlari memberi tahu warga.
+
+7. Pak Haji Rahman - sesepuh kampung
+   Usia 68 tahun. Janggut putih pendek, wajah teduh.
+   Pakaian: baju koko putih, peci putih, sarung kotak-kotak.
+   Peran: menyambut Bambang di depan mushola, mengangguk paham pada kebiasaan Nenek.
+
+8. Warga - NPC
+   Warga kampung berbagai usia: ibu-ibu berdaster, bapak-bapak di warung kopi, pedagang pasar, anak-anak bermain di gang.
+   Peran: berbisik penasaran, menonton dari teras dan warung, ikut menyambut kepulangan Bambang di akhir.
+   Catatan: karakter latar ini cukup ditulis warga, tidak perlu nama satu per satu.
+
+RINCIAN LOKASI
+
+1. Teras rumah Nenek Waginem - pagi hari
+   Teras sederhana dengan lantai semen, kursi rotan, pot tanah liat berisi ranting melati kering di sudut teras.
+   Cahaya matahari pagi masuk miring, embun di daun tanaman lain.
+   Adegan: Nenek menyiram pot setiap pagi, adegan pembuka dan penutup.
+
+2. Sumur di belakang rumah
+   Sumur tua dengan timba dan tali, lantai semen basah, pohon pisang di sampingnya.
+   Adegan: Nenek mengambil air, Sinta mulai mengikutinya.
+
+3. Halaman samping rumah
+   Jalan tanah kecil, jemuran pakaian, pot-pot tanaman lain yang subur dan berbunga.
+   Kontras jelas dengan satu pot melati yang kering di teras.
+   Adegan: Sinta mengikuti Nenek melewati halaman.
+
+4. Warung kopi di ujung gang
+   Warung kecil beratap seng, bangku kayu, gelas kopi dan gorengan di meja.
+   Warga duduk santai dan berbisik membicarakan kebiasaan Nenek.
+   Adegan: sumber bisik-bisik warga.
+
+5. Pasar bunga
+   Deretan lapak pot bunga warna-warni, gerobak Mas Joko, warga lalu-lalang membawa belanjaan.
+   Adegan: Sinta melihat bunga melati baru yang segar, teringat pot kering di teras Nenek.
+
+6. Gang kampung dan depan mushola
+   Gang paving sempit, mushola kecil bercat putih di ujung gang, anak-anak bermain kelereng.
+   Adegan: Bambang pulang menyeret koper, Dafa berlari memberi tahu warga, Pak Haji Rahman menyambut.
+
+7. Teras rumah Nenek - flashback bertahun-tahun lalu
+   Teras yang sama, cat dinding lebih baru, pot melati masih hijau dan berbunga putih.
+   Bambang versi lebih muda menanam melati, Nenek Waginem versi lebih muda tersenyum di sampingnya.
+   Adegan: flashback singkat pesan Bambang sebelum merantau.
+
+POT MELATI NENEK WAGINEM
+Pot tanah liat cokelat kemerahan, retak halus di bibir pot.
+Tanah di dalamnya lembap, ranting melati kering tanpa daun.
+Di akhir cerita, bibit melati baru dari Bambang ditanam di pot yang sama.
