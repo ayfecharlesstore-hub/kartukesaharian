@@ -2,7 +2,7 @@
 // (start, middle and end of the shot). Fails when someone is missing, behind the lens, or his head is outside the Shorts safe zone.
 import * as THREE from "three";
 import { SHOTS, camAt, blends } from "./story";
-import { stage, REQUIRED, REQ_FROM } from "./cast";
+import { stage, REQUIRED, REQ_FROM, REQ_TO } from "./cast";
 import { PLACE } from "./story";
 import { WALLS, SLABS } from "./layout";
 
@@ -44,6 +44,7 @@ export const runCheck = () => {
       const st = stage(s.id, f, { pos: cam.position, right, sun: new THREE.Vector3(0.5, 0.75, -0.4) });
       for (const name of need) {
         if (REQ_FROM[s.id] && f < REQ_FROM[s.id]) continue;
+        if (REQ_TO[s.id] && f > REQ_TO[s.id]) continue;
         const ps = st.places.filter((p) => p.who === name);
         let ok = false, why = "tidak ada di panggung", best = "";
         for (const p of ps) {

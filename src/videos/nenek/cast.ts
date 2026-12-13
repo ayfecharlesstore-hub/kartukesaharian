@@ -240,7 +240,8 @@ const WARGA = (v: number): Outfit => ({ jacket: ["#3d6a8a", "#8a4a3a", "#5a8a3a"
 export const REQUIRED: Record<number, string[]> = {
   1: ["nenek"], 2: ["nenek"], 3: ["painem"], 4: ["sinta"], 5: ["nenek"], 6: ["nenek"], 7: ["nenek", "sinta"], 8: ["bambang"], 9: ["nenek"], 10: ["bambang"], 11: ["nenek"],
 };
-export const REQ_FROM: Record<number, number> = { 5: 560, 11: 1690 };
+export const REQ_TO: Record<number, number> = { 2: 272 };   // the camera has already swung away to the next place after this frame
+export const REQ_FROM: Record<number, number> = { 3: 350, 4: 515, 5: 595, 6: 660, 7: 850, 11: 1690 };
 
 const FRONT = { side: false, mirror: false };
 type Opt = { face?: [number, number]; expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number; prop?: FrontOpts["prop"]; seat?: number };
@@ -343,66 +344,51 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       if (f % 4 < 2) card(out, "cipratan", 256, 256, splashDraw, POT[0], POT_H + 0.05, POT[1] + 0.03, 0.34, 0.2, true);
     }
   };
-  if (id <= 2) {
-    // ---- teras rumah Nenek, pagi: Nenek menyiram pot yang rantingnya sudah kering; daun kering berguguran ----
+  if (id <= 7) {
+    // ---- satu blok pagi (shot 1-7): tokoh ada sepanjang blok dan bergerak lewat jalur; kamera yang berpindah, bukan cut ----
+    const NW: WP[] = [[0, NX, NZ], [470, NX, NZ], [484, -9.4, -2.0], [552, -6.6, -1.3], [582, -6.3, -2.6], [624, SUMUR.x - 0.3, SUMUR.z + 0.95], [745, SUMUR.x - 0.3, SUMUR.z + 0.95], [790, -6.3, -2.6], [868, NX, NZ]];
+    const SW: WP[] = [[0, -5.1, 2.7], [490, -5.1, 2.7], [552, -5.9, -0.7], [582, -6.0, -2.4], [650, SUMUR.x - 1.55, SUMUR.z + 0.65], [742, SUMUR.x - 1.55, SUMUR.z + 0.65], [800, -6.6, -2.4], [880, -11.6, -2.4]];
+    const n = trackAt(NW, f), sd = trackAt(SW, f);
+    // Nenek
     if (f < 236) nenekPour(NX, NZ, pourK(f, 36, 232), ex(f, [[0, "smile_closed"]]));
-    else {   // mengelap bibir pot dengan ujung kebaya
+    else if (f < 300) {   // mengelap bibir pot dengan ujung kebaya
       const dx = 0.16 * Math.sin((f - 236) * 0.5), rim = potTop(-0.1 + dx);
       const hp = onCard(cam, [NX, NZ], [rim[0], POT_H + 0.02, rim[2]]);
       put(out, cam, t, 1, "nenek", NENEK, "nenek", [NX, 0, NZ], { expr: "smile_closed", look: 0, prop: ["grab", hp[0], hp[1]], ...wob(1) }, 0.94);
       card(out, "kain", 256, 256, kainDraw, rim[0], POT_H + 0.02, rim[2] + 0.02, 0.2, 0.2, true);
-    }
-    const w = trackAt([[0, -21, 1.6], [300, -3.5, 1.6]], f);
+    } else if (f < 470) nenekPour(NX, NZ, 0, "smile_closed");
+    else if (n.mv && f < 624) go(out, cam, t, 1, "nenek", NENEK, "nenek", [n.x, 0, n.z], [n.dx || 1, n.dz], { expr: "smile_closed", rate: 1.5, stride: 1.0, scale: 0.94, ...talk("nenek", f) });
+    else if (f < 745) {   // di sumur: Nenek menimba, tersenyum, menjawab
+      const hp = onCard(cam, [SUMUR.x - 0.3, SUMUR.z + 0.95], [SUMUR.x + 0.2, 1.0, SUMUR.z + 0.45]);
+      const dip = 0.15 + 0.15 * Math.sin(t * 3);
+      put(out, cam, t, 1, "nenek", NENEK, "nenek", [SUMUR.x - 0.3, 0, SUMUR.z + 0.95], { expr: ex(f, [[0, "smile_closed"], [631, "smile"], [665, "smile_closed"], [691, "smile"]]), look: 1, prop: ["pour", hp[0], hp[1], dip], ...wob(1), ...talk("nenek", f) }, 0.94);
+    } else if (n.mv) go(out, cam, t, 1, "nenek", NENEK, "nenek", [n.x, 0, n.z], [n.dx || -1, n.dz], { expr: "smile_closed", rate: 1.5, stride: 1.0, scale: 0.94 });
+    else nenekPour(NX, NZ, pourK(f, 872, 930), ex(f, [[0, "smile_closed"], [881, "smile_closed"], [950, "nervous"]]), { ...talk("nenek", f), headTilt: f >= 881 ? 8 : sw(1) });
+    // Sinta
+    const sEx = ex(f, [[0, "neutral"], [468, "dazed"], [500, "nervous"], [757, "dazed"], [826, "shock"], [885, "dazed"]]);
+    const phone: Opt["prop"] = f < 742 ? ["item", 7, 0] : undefined;
+    if (sd.mv) go(out, cam, t, 2, "sinta", SINTA, "sinta", [sd.x, 0, sd.z], [sd.dx, sd.dz], { expr: sEx, rate: 1.5, stride: 1.0, ...talk("sinta", f) });
+    else put(out, cam, t, 2, "sinta", SINTA, "sinta", [sd.x, 0, sd.z], { expr: sEx, look: 1, ...wob(2), ...talk("sinta", f), prop: phone });
+    const th = pop(f, 470, 9);
+    if (f >= 468 && f < 540) card(out, "pikir", 512, 512, thoughtDraw, sd.x - 0.55, 2.75, sd.z, 0.9 * th, 0.9 * th, false);
+    // warga lewat di gang
+    const w = trackAt([[0, -21, 1.7], [300, -3.5, 1.7], [420, 6, 1.7]], f);
     go(out, cam, t, 3, "warga", WARGA(2), "w2", [w.x, 0, w.z], [1, 0], { expr: "smile_closed", rate: 1.7, stride: 1.1 });
-    if (f >= 240) for (let k = 0; k < 7; k++) {          // dry leaves let go of the twigs ("daunnya gugur semua", 259)
-      const f0 = 244 + k * 6, u = clamp01((f - f0) / 46);
-      if (u <= 0) continue;
-      const y = 0.95 - (0.95 - (POT_H + 0.03)) * u * u * 0.5 - 0.5 * (0.95 - POT_H - 0.03) * u, x = POT[0] - 0.22 + (k % 4) * 0.15 + 0.07 * Math.sin(u * 7 + k);
-      card(out, "daun" + (k % 2), 256, 256, leafDraw(k % 2 ? "#a06a2a" : "#b8843a"), x, Math.max(POT_H + 0.03, y), POT[1] + 0.1 + (k % 3) * 0.08, 0.12, 0.09, false, u * 5 + k);
-    }
-  } else if (id === 3) {
-    // ---- warung kopi di ujung gang: Bu Painem dan warga berbisik ----
+    // warung kopi: Bu Painem dan warga berbisik
     const bz = WARUNG.z1 + 0.58 + SEAT_DZ, bx = (WARUNG.x0 + WARUNG.x1) / 2;
     const qt = f >= 381 && f < 432;
     put(out, cam, t, 4, "painem", PAINEM, "painem", [bx - 1.1, 0, bz], { expr: qt ? "grin" : ex(f, [[0, "smile_closed"], [421, "laugh"]]), mode: "sit", seat: SEAT, look: -1, headTilt: qt ? -6 : 5 + sw(4), ...talk("painem", f) });
     put(out, cam, t, 5, "warga", WARGA(1), "w1", [bx, 0, bz], { expr: ex(f, [[0, "smile_closed"], [330, "grin"], [421, "laugh"]]), mode: "sit", seat: SEAT, look: -1, headTilt: f >= 320 ? 7 : sw(5) });
     put(out, cam, t, 6, "warga", WARGA(3), "w3", [bx + 1.1, 0, bz], { expr: ex(f, [[0, "smile_closed"], [335, "smile"], [421, "laugh"]]), mode: "sit", seat: SEAT, look: -1, headTilt: f >= 330 ? 8 : sw(6) });
     prop("sapu", sapu, bx - 1.75, 0.55, bz + 0.05, 0.5, 0.5);
-  } else if (id === 4) {
-    // ---- pasar bunga: Mas Joko menawarkan melati segar; Sinta teringat pot kering di teras ----
-    const jx = JOKO_CART[0] - 0.1, jz = JOKO_CART[1] + 0.75;
-    put(out, cam, t, 7, "joko", JOKO, "joko", [jx, 0, jz], { expr: ex(f, [[0, "grin"]]), look: -1, ...wob(7), prop: ["item", 6, 0] });
-    const sx = JOKO_CART[0] - 1.6, sz = JOKO_CART[1] - 1.4;
-    put(out, cam, t, 2, "sinta", SINTA, "sinta", [sx, 0, sz], { expr: ex(f, [[0, "neutral"], [498, "dazed"], [520, "nervous"]]), look: 1, ...wob(2), prop: ["item", 7, 0] });
-    const th = pop(f, 500, 9);
-    if (f >= 498) card(out, "pikir", 512, 512, thoughtDraw, sx - 0.55, 2.75, sz, 0.9 * th, 0.9 * th, false);
-  } else if (id === 5 || id === 6) {
-    // ---- halaman samping dan sumur: Nenek mengambil air, Sinta mengikuti dan bertanya ----
-    const nw: WP[] = [[538, NX, NZ], [556, -9.3, -2.4], [588, -7.6, -4.8], [624, SUMUR.x - 0.3, SUMUR.z + 0.95]];
-    const n = trackAt(nw, f);
-    const hold: Opt["prop"] = null;
-    const sx0 = trackAt(nw, f - 24);
-    void hold;
-    if (f < 626) {
-      go(out, cam, t, 1, "nenek", NENEK, "nenek", [n.x, 0, n.z], [n.dx || 1, n.dz], { expr: "smile_closed", rate: 1.5, stride: 1.0, scale: 0.94 });
-      const sd = trackAt([[538, -11.9, -2.5], [546, -11.5, -2.4], ...nw.slice(1).map(([a, x, z]) => [a + 22, x - 0.5, z + 0.2] as WP)], f);
-      if (sd.mv) go(out, cam, t, 2, "sinta", SINTA, "sinta", [sd.x, 0, sd.z], [sd.dx, sd.dz], { expr: f >= 537 ? "nervous" : "neutral", rate: 1.5, stride: 1.0, ...talk("sinta", f) });
-      else put(out, cam, t, 2, "sinta", SINTA, "sinta", [sd.x, 0, sd.z], { expr: "nervous", look: 1, ...wob(2), ...talk("sinta", f), prop: ["item", 7, 0] });
-    } else {
-      // at the sumur: Nenek dips her gayung in the timba, smiles, answers; Sinta watches
-      const hp = onCard(cam, [SUMUR.x - 0.3, SUMUR.z + 0.95], [SUMUR.x + 0.2, 1.0, SUMUR.z + 0.45]);
-      const dip = 0.15 + 0.15 * Math.sin(t * 3);
-      put(out, cam, t, 1, "nenek", NENEK, "nenek", [SUMUR.x - 0.3, 0, SUMUR.z + 0.95], { expr: ex(f, [[0, "smile_closed"], [631, "smile"], [665, "smile_closed"], [691, "smile"]]), look: 1, prop: ["pour", hp[0], hp[1], dip], ...wob(1), ...talk("nenek", f) }, 0.94);
-      put(out, cam, t, 2, "sinta", SINTA, "sinta", [SUMUR.x - 1.55, 0, SUMUR.z + 0.95 - 0.3], { expr: ex(f, [[0, "nervous"], [757, "dazed"]]), look: 1, ...wob(2), prop: ["item", 7, 0] });
+    // pasar bunga: Mas Joko dengan melati segar
+    put(out, cam, t, 7, "joko", JOKO, "joko", [JOKO_CART[0] - 0.1, 0, JOKO_CART[1] + 0.75], { expr: ex(f, [[0, "grin"]]), look: -1, ...wob(7), prop: ["item", 6, 0] });
+    if (f >= 240 && f < 340) for (let k = 0; k < 7; k++) {          // daun kering lepas dari ranting ("daunnya gugur semua")
+      const f0 = 244 + k * 6, u = clamp01((f - f0) / 46);
+      if (u <= 0) continue;
+      const y = 0.95 - (0.95 - (POT_H + 0.03)) * u * u * 0.5 - 0.5 * (0.95 - POT_H - 0.03) * u, x = POT[0] - 0.22 + (k % 4) * 0.15 + 0.07 * Math.sin(u * 7 + k);
+      card(out, "daun" + (k % 2), 256, 256, leafDraw(k % 2 ? "#a06a2a" : "#b8843a"), x, Math.max(POT_H + 0.03, y), POT[1] + 0.1 + (k % 3) * 0.08, 0.12, 0.09, false, u * 5 + k);
     }
-    if (f >= 626) { /* nothing else */ }
-    // the lush pots are part of the yard (places.ts); a hen-free yard, only the two of them
-    void n; void sx0;
-  } else if (id === 7) {
-    // ---- teras: Nenek menyiram dan berbisik; Sinta mendengar ----
-    const k = pourK(f, 790, 880);
-    nenekPour(NX, NZ, f < 880 ? k : 0.0, ex(f, [[0, "smile_closed"], [881, "smile_closed"], [950, "nervous"]]), { ...talk("nenek", f), headTilt: f >= 881 ? 8 : sw(1) });
-    put(out, cam, t, 2, "sinta", SINTA, "sinta", [-12.15, 0, -2.55], { expr: ex(f, [[0, "nervous"], [826, "shock"], [885, "dazed"]]), look: 1, ...wob(2) });
   } else if (id === 8) {
     // ---- kilas balik (sepia): Bambang muda sebelum merantau; melati hijau dan berbunga ----
     const bx = POT[0] + 0.75, bz = POT[1] + 0.35;
