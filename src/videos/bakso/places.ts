@@ -48,7 +48,7 @@ export const buildPlaces = (R: THREE.Group) => {
     box(o + xm - 0.45, 0, zf - face * 0.02, o + xm + 0.45, 2.0, zf + face * 0.04, darkWood);
     for (const dx of [-1.3, 1.3]) if (Math.abs(dx) + 0.5 < (x1 - x0) / 2) box(o + xm + dx - 0.45, 1.0, zf - face * 0.02, o + xm + dx + 0.45, 1.8, zf + face * 0.04, col("#3a6a8a"));
     box(o + x0, 0, zf, o + x1, 0.12, zf + face * 0.5, col("#c8bca8"));                                           // teras step
-    if (hash(i, 4) > 0.45) { // jemuran
+    if (hash(i, 4) > 0.45 && !(x1 > -11 && x0 < -3.5)) { // jemuran (none by the photo spot: it hid Ibu Darmi and blocked the lens)
       const zl = zf + face * 0.9;
       for (const x of [x0 + 0.3, x1 - 0.3]) cyl(o + x, 0, zl, 0.03, 0.03, 1.9, ink, 6);
       box(o + x0 + 0.3, 1.88, zl - 0.01, o + x1 - 0.3, 1.9, zl + 0.01, ink);

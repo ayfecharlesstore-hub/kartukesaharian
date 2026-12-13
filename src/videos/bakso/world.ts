@@ -141,9 +141,11 @@ export class World {
     }
     const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
     const ss = s as ShotDef & { sunAz?: number; sunEl?: number };
-    const az = THREE.MathUtils.degToRad(ss.sunAz ?? SUN_SHOT[id]?.az ?? L.az), el = THREE.MathUtils.degToRad(ss.sunEl ?? SUN_SHOT[id]?.el ?? L.el);
-    const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az); // screen right = (-fz, fx)
-    v = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
+    const el = THREE.MathUtils.degToRad(ss.sunEl ?? SUN_SHOT[id]?.el ?? L.el);
+    void fx; void fz;
+    // one sun for the whole kampung, fixed in the world (west-south-west, low in the late afternoon), so light and shadows
+    // never jump between shots of the same place and time
+    v = new THREE.Vector3(-0.92 * Math.cos(el), Math.sin(el), 0.38 * Math.cos(el)).normalize();
     this.sunCache.set(id, v);
     return v;
   }

@@ -245,10 +245,10 @@ const RINA: Outfit = { jacket: "#f07a2a", pants: "#3a5a8a", boots: "#f4f1ea", ha
 const WARGA = (v: number): Outfit => ({ jacket: ["#3d6a8a", "#8a4a3a", "#5a8a3a", "#c8a06a"][v % 4], dress: v % 2 ? "#a86a8a" : undefined, pants: "#3d4440", boots: "#2a1d16", hat: v % 3 === 0 ? "cap" : "hair", cap: "#3d4466", hair: "#1e1a1c", skin: SKINS[v % 4] });
 /** every name a shot must show (check_frames.mjs projects these through the camera); REQ_FROM = only from that frame on */
 export const REQUIRED: Record<number, string[]> = {
-  1: ["slamet"], 2: ["rt"], 3: ["darmi", "bimo"], 4: ["rt", "slamet"], 5: ["rt"], 6: ["slamet"], 7: ["slamet"], 8: ["rt", "slamet"],
+  1: ["slamet"], 2: ["rt"], 3: ["slamet"], 4: ["slamet"], 5: ["rt"], 6: ["slamet"], 7: ["slamet"], 8: ["rt", "slamet"],
   9: ["haji"], 10: ["slamet", "rt"],
 };
-export const REQ_FROM: Record<number, number> = { 3: 640, 9: 2560 };
+export const REQ_FROM: Record<number, number> = { 3: 700, 4: 880, 9: 2560 };
 
 const FRONT = { side: false, mirror: false };
 type Opt = { face?: [number, number]; expr: Expr; say?: number; shape?: number; look?: number; facing?: -1 | 0 | 1; wave?: number; headTilt?: number; tilt?: number; mode?: FrontOpts["mode"]; phase?: number; prop?: FrontOpts["prop"]; seat?: number };
@@ -269,6 +269,10 @@ const go = (out: Stage, cam: CamInfo, t: number, i: number, who: string, o: Outf
   const ph = Math.round((((t * rate + (opt.ph0 ?? 0)) % 1) + 1) % 1 * 8) / 8, ex = opt.expr ?? "neutral";
   const fo: FrontOpts = { mode: "march", expr: ex, phase: ph, blink: lidAt(t, i), prop: opt.prop };
   const so: SideOpts = { mode: "march", expr: ex, phase: ph, stride: (opt.stride ?? 1.3) * Math.max(0.45, v.fs), blink: lidAt(t, i) };
+  if (Array.isArray(opt.prop) && opt.prop[0] === "push") {   // side view: hands on the handle grips (mirrored cards flip canvas x)
+    const hx = (opt.prop[1] + opt.prop[3]) / 2, hy = (opt.prop[2] + opt.prop[4]) / 2;
+    so.hand = [Math.round(v.mirror ? 600 - hx : hx), Math.round(hy)];
+  }
   const bob = Math.abs(Math.sin((t * rate + (opt.ph0 ?? 0)) * Math.PI * 2)) * 0.04;
   const sc = opt.scale ?? 1;
   const pl = person(cam, { i, o, okey }, p[0], p[1] + bob, p[2], v, fo, so, sc) as Place; pl.who = who; if (who === "slamet") pl.nudge = 0.22; pl.h = o.build === "kid" ? 1.4 : 1.95;
@@ -408,18 +412,29 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     card(out, "steam", 256, 256, steam, H + c.x + dir[0] * 0.44, 1.75, c.z + dir[1] * 0.44, 0.5, 0.55, true);
     const sx = c.x - dir[0] * 1.38, sz = c.z - dir[1] * 1.38;     // Pak Slamet behind the handle
     const sex = ex(f, [[0, "smile"], [330, "shock"], [692, "nervous"], [1409, "stern"], [1640, "relief_open"], [1817, "grin"], [2104, "shock"], [2226, "laugh"]]);
-    const sp: FrontOpts["prop"] = f >= 975 && f < 1190 ? ["item", 0, 0] : f >= 1800 && f < 1915 ? ["item", 0, Math.round(Math.abs(Math.sin(f * 0.55)) * 2) / 2] : f >= 2000 ? ["item", 2, 0] : null;
+    const sp: FrontOpts["prop"] = f >= 975 && f < 1190 ? ["item", 3, 0] : f >= 1800 && f < 1915 ? ["item", 0, Math.round(Math.abs(Math.sin(f * 0.55)) * 2) / 2] : f >= 2000 ? ["item", 2, 0] : null;
     if (c.mv) go(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], dir, { expr: sex, rate: c.sp > 1.5 ? 2.2 : 1.6, stride: 1.0, prop: pushProp(cam, [sx, sz], H + c.x, c.z, dir) });
     else put(out, cam, t, 2, "slamet", SLAMET, "slamet", [sx, 0, sz], { expr: sex, look: 1, ...wob(2), prop: sp, ...talk("slamet", f) });
     // Pak RT in front of the pos ronda; walks up to hand over the card
-    const rt = trackAt([[0, H - 2.0, 1.45], [1660, H - 2.0, 1.45], [1700, H - 0.6, 1.5], [1950, H - 0.6, 1.5], [1985, H + 2.0, 1.35]], f);
+    // ... and goes round to photograph: A = Pak Slamet (from the west), B = the cart (from its north-west corner), C = the bowl
+    const rt = trackAt([[0, H - 2.0, 1.45], [700, H - 2.0, 1.45], [745, H - 5.0, 1.3], [790, H - 6.5, 0.35], [940, H - 6.5, 0.35], [958, H - 5.9, -0.75],
+      [995, H - 5.9, -0.75], [1008, H - 6.2, -0.05], [1235, H - 6.2, -0.05], [1360, H - 0.6, 1.5], [1950, H - 0.6, 1.5], [1985, H + 2.0, 1.35]], f);
+    // where Pak RT faces while photographing, and what each flash lights
+    const shoot: [number, number, [number, number], [number, number, number]][] = [
+      [820, 945, [1, 0], [sx, 1.45, sz]], [945, 1000, [2.3, 1.05], [H - 3.6, 1.05, 0.3]], [1000, 1080, [1.25, 0.35], [sx - 0.15, 1.15, sz]]];
+    const sh = shoot.find(([a, b]) => f >= a && f < b);
     const rex = ex(f, [[0, "smile_closed"], [317, "stern"], [865, "stern"], [1173, "stern"], [1640, "smile"], [1709, "grin"], [1977, "smile"], [2226, "laugh"]]);
     const rp: FrontOpts["prop"] = f >= 862 && f < 1075 ? ["item", 1, 0] : f >= 1955 && f < 1998 ? ["item", 2, 0] : null;
     if (rt.mv) go(out, cam, t, 1, "rt", RT, "rt", [rt.x, 0, rt.z], [rt.dx, rt.dz], { expr: rex, rate: 1.6 });
-    else put(out, cam, t, 1, "rt", RT, "rt", [rt.x, 0, rt.z], { expr: rex, look: -1, ...wob(1), ...talk("rt", f), prop: rp, wave: f >= 326 && f < 470 && !rp ? 1 : undefined });
-    for (const fl of [923, 963, 1054]) if (f >= fl - 2 && f < fl + 4) out.fx.push({ key: "flash", cw: 256, ch: 256, draw: flash, x: rt.x + 0.25, y: 1.75, z: rt.z + 0.2, w: 1.2, h: 1.2, soft: true });
+    else put(out, cam, t, 1, "rt", RT, "rt", [rt.x, 0, rt.z], { face: sh ? sh[2] : undefined, expr: rex, look: -1, ...wob(1), ...talk("rt", f), prop: rp, wave: f >= 326 && f < 470 && !rp ? 1 : undefined });
+    // flash: a burst at the phone (in front of Pak RT's face, toward the subject) and a glow on what is being photographed
+    for (const fl of [923, 963, 1054]) if (f >= fl - 1 && f < fl + 4 && sh) {
+      const l = Math.hypot(sh[2][0], sh[2][1]), fx = sh[2][0] / l, fz = sh[2][1] / l, k = f < fl + 2 ? 1 : 0.55;
+      out.fx.push({ key: "flash", cw: 256, ch: 256, draw: flash, x: rt.x + fx * 0.32, y: 1.72, z: rt.z + fz * 0.32, w: 0.7 * k, h: 0.7 * k, soft: true });
+      out.fx.push({ key: "flash", cw: 256, ch: 256, draw: flash, x: sh[3][0] - fx * 0.3, y: sh[3][1], z: sh[3][2] - fz * 0.3, w: 1.7 * k, h: 1.7 * k, soft: true });
+    }
     // the kids at their marbles; Bimo runs over to copy Pak RT
-    const bimo = trackAt([[0, H - 11.2, 1.0], [140, H - 11.2, 1.0], [165, H - 11.4, 1.55], [520, H - 11.4, 1.55], [610, H - 1.6, -1.0]], f);
+    const bimo = trackAt([[0, H - 11.2, 1.0], [140, H - 11.2, 1.0], [165, H - 11.4, 1.55], [520, H - 11.4, 1.55], [610, H - 1.2, 0.95]], f);
     const bex = ex(f, [[0, "grin"], [627, "stern"], [710, "grin"], [1546, "nervous"], [1655, "laugh"], [2226, "laugh"]]);
     if (bimo.mv) go(out, cam, t, 5, "bimo", BIMO, "bimo", [bimo.x, 0, bimo.z], [bimo.dx, bimo.dz], { expr: bex, rate: 2.6 });
     else put(out, cam, t, 5, "bimo", BIMO, "bimo", [bimo.x, 0, bimo.z], { expr: bex, mode: f < 520 ? "sit" : "stand", look: 1, ...wob(5), wave: f >= 627 && f < 720 ? 1 : undefined });
@@ -427,13 +442,13 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     put(out, cam, t, 6, "anak", KID2, "kid2", [k2.x, 0, k2.z], { expr: "grin", mode: "sit", look: -1, ...wob(6) });
     prop("kelereng", kelereng, H - 10.9, 0.12, f < 150 ? 0.8 : 1.5, 0.6, 0.6);
     // neighbours come out: Ibu Darmi with her empty bowl, Bu RT, two from the warung kopi; Pak Haji watches the exam
-    const dm = actor(out, cam, f, 3, "darmi", DARMI, "darmi", [[0, H - 7.3, -2.4], [512, H - 7.3, -2.4], [560, H - 5.6, -1.2]],
+    const dm = actor(out, cam, f, 3, "darmi", DARMI, "darmi", [[0, H - 7.3, -2.4], [512, H - 7.3, -2.4], [535, H - 7.0, -1.2], [575, H - 6.6, 1.95]],
       ex(f, [[0, "neutral"], [565, "grin"], [1546, "nervous"], [1655, "smile"], [2226, "laugh"]]), { look: 1, ...wob(3), prop: ["item", 0, 0] });
     void dm;
-    actor(out, cam, f, 4, "burt", BURT, "burt", [[0, H - 5.6, 2.4], [515, H - 5.6, 2.4], [580, H - 4.6, 1.6]], ex(f, [[0, "neutral"], [600, "smile_closed"], [2226, "laugh"]]), { look: 1, ...wob(4) });
+    actor(out, cam, f, 4, "burt", BURT, "burt", [[0, H - 5.6, 2.4], [515, H - 5.6, 2.4], [580, H - 3.0, 1.95]], ex(f, [[0, "neutral"], [600, "smile_closed"], [2226, "laugh"]]), { look: 1, ...wob(4) });
     for (let v = 0; v < 2; v++) {
       const wz = WARUNG.z1 + 0.58 + 0.26;
-      const w = trackAt([[0, H - 15.6 + v * 1.4, wz], [508, H - 15.6 + v * 1.4, wz], [600, H - 7.0 - v * 0.4, -1.5 + v * 3.1]], f);
+      const w = trackAt([[0, H - 15.6 + v * 1.4, wz], [508, H - 15.6 + v * 1.4, wz], [600, v ? H - 1.9 : H - 9.6, v ? -1.75 : -1.2]], f);
       const wex = ex(f, [[0, "smile_closed"], [520, "shock"], [700, "grin"], [1546, "nervous"], [1660, "smile"], [2226, "laugh"]]);
       if (w.mv) go(out, cam, t, 8 + v, "warga", WARGA(v), "w" + v, [w.x, 0, w.z], [w.dx, w.dz], { expr: wex, rate: 2 });
       else put(out, cam, t, 8 + v, "warga", WARGA(v), "w" + v, [w.x, 0, w.z], { expr: wex, mode: f < 508 ? "sit" : "stand", seat: f < 508 ? SEAT : undefined, look: 1, ...wob(8 + v) });
@@ -450,15 +465,20 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     const M = MANGGA, C = CART_MANGGA;
     out.cart = { x: H + C[0], z: C[1], dx: 1, dz: 0, roll: 0, sim: true };
     card(out, "steam", 256, 256, steam, H + C[0] + 0.44, 1.75, C[1], 0.5, 0.55, true);
-    put(out, cam, t, 2, "slamet", SLAMET, "slamet", [H + C[0] + 1.25, 0, C[1] + 0.2], { expr: ex(f, [[0, "grin"], [2667, "smile"], [2755, "laugh"]]), look: -1, ...wob(2), ...talk("slamet", f), prop: ["item", 0, 0], face: [0.3, 1] });
+    put(out, cam, t, 2, "slamet", SLAMET, "slamet", [H + C[0] + 1.25, 0, C[1] + 0.2], { expr: ex(f, [[0, "grin"], [2667, "smile"], [2755, "laugh"]]), look: -1, ...wob(2), ...talk("slamet", f), prop: ["item", 3, 0], face: f >= 2667 ? undefined : [0.1, 1] });
     put(out, cam, t, 7, "haji", HAJI, "haji", [H + M.x - 1.4, 0, M.z + 1.2 + SEAT_DZ], { expr: ex(f, [[0, "smile_closed"], [2590, "smile"], [2860, "laugh"]]), mode: "sit", seat: SEAT, look: -1, headTilt: f > 2595 && f < 2630 ? 9 : sw(7) });
-    put(out, cam, t, 1, "rt", RT, "rt", [H + 4.4, 0, -5.6], { expr: ex(f, [[0, "smile"], [2755, "laugh"], [2900, "grin"]]), look: 1, ...wob(1), ...talk("rt", f) });
+    const rtd = trackAt([[0, H + 4.2, -6.3], [2600, H + 4.2, -6.3], [2615, H + 4.35, -7.25], [2645, H + 5.6, -7.3]], f);   // steps up to Pak Slamet for the last exchange
+    if (rtd.mv) go(out, cam, t, 1, "rt", RT, "rt", [rtd.x, 0, rtd.z], [rtd.dx, rtd.dz], { expr: "smile", rate: 1.6 });
+    else put(out, cam, t, 1, "rt", RT, "rt", [rtd.x, 0, rtd.z], { expr: ex(f, [[0, "smile"], [2755, "laugh"], [2900, "grin"]]), look: 1, ...wob(1), ...talk("rt", f) });
     const queue: [string, Outfit, string, number, number, FrontOpts["prop"]][] = [
-      ["darmi", DARMI, "darmi", 6.1, -4.0, ["item", 0, 0]], ["bimo", BIMO, "bimo", 6.7, -3.7, null], ["warga", WARGA(0), "w0", 7.3, -3.4, null], ["warga", WARGA(1), "w1", 7.9, -3.1, null]];
-    queue.forEach(([who, o, key, x, z, pr], q) => put(out, cam, t, 3 + q, who, o, key, [H + x, 0, z], { expr: f > 2830 ? "laugh" : "grin", look: 1, ...wob(3 + q), prop: pr, face: [6.55 - x, -6.0 - z] }));
-    put(out, cam, t, 9, "burt", BURT, "burt", [H + 5.0, 0, -7.0], { expr: "smile", look: -1, ...wob(9) });
-    if (f >= 2520) prop("nomor", nomor, H + 5.05, 1.12, -4.0, 0.32, 0.32);
-    put(out, cam, t, 10, "rina", RINA, "rina", [H + 8.3, 0, -5.2], { expr: "grin", look: -1, ...wob(10) });
+      ["darmi", DARMI, "darmi", 7.3, -5.1, ["item", 0, 0]], ["bimo", BIMO, "bimo", 7.4, -4.45, null], ["warga", WARGA(0), "w0", 7.5, -3.35, null], ["warga", WARGA(1), "w1", 7.6, -2.65, null]];
+    queue.forEach(([who, o, key, x, z, pr], q) => put(out, cam, t, 3 + q, who, o, key, [H + x, 0, z], { expr: f > 2830 ? "laugh" : "grin", look: 1, ...wob(3 + q), prop: pr, face: [0, -1] }));
+    // Bu RT beside the queue hands out the numbers: the "01" card in her hand, then passed to Ibu Darmi at the head of the line
+    const g = clamp01((f - 2548) / 18), np: [number, number, number] = [H + 8.0 - 0.45 * g, 1.18 - 0.04 * g, -4.2 - 0.7 * g];
+    const hand = f >= 2525 && f < 2568 ? onCard(cam, [H + 8.35, -4.2], np) : null;
+    put(out, cam, t, 9, "burt", BURT, "burt", [H + 8.35, 0, -4.2], { expr: "smile", look: -1, ...wob(9), face: [-1, 0], prop: hand ? ["grab", hand[0], hand[1]] : null });
+    if (f >= 2525) prop("nomor", nomor, np[0], np[1], np[2], 0.3, 0.3);
+    put(out, cam, t, 10, "rina", RINA, "rina", [H + 9.3, 0, -6.2], { expr: "grin", look: -1, ...wob(10) });
     front(out, id, f, "tahun", yearCard, 2748, 2815, 0.3, 0.55);
     front(out, id, f, "mangkuk", bowlCard, 2811, 2895, 0.3, 0.55);
   }
