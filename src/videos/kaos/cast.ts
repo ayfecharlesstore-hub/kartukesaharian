@@ -430,8 +430,13 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     if (ri.mv) go(out, cam, t, 6, "rina", RINA, "rina", [ri.x, 0, ri.z], [ri.dx, ri.dz], { expr: "smile_closed", rate: 1.6, stride: 1.0, prop: ["item", 11, 0] });
     else put(out, cam, t, 6, "rina", RINA, "rina", [ri.x, 0, ri.z], { expr: ex(f, [[0, "smile_closed"], [820, "nervous"], [1106, "shock"], [1411, "laugh"]]), look: 1, ...wob(6), prop: ["item", 11, 0] });
     // Mas Joko, the TV repairman, on the roof by the antenna: shakes his head at the clear picture
-    const jz = -3.7, jy = roofY(jz);
-    put(out, cam, t, 5, "joko", JOKO, "joko", [ANT[0] + 0.9, jy, jz], { expr: ex(f, [[0, "neutral"], [1170, "dazed"], [1225, "grin"]]), look: -1, headTilt: f >= 1170 && f < 1230 ? 11 * Math.sin((f - 1170) * 0.35) : sw(5) }, 1, true);
+    const jz = ANT[1] - 0.2, jy = roofY(jz);
+    const jw = trackAt([[1130, ANT[0] + 2.6, jz], [1172, ANT[0] + 0.78, jz], [1232, ANT[0] + 0.78, jz], [1262, ANT[0] + 2.8, jz]], f);
+    if (f >= 1130 && f < 1262 && jw.mv) go(out, cam, t, 5, "joko", JOKO, "joko", [jw.x, jy, jw.z], [jw.dx, 0], { expr: "neutral", rate: 1.3, stride: 0.8 });
+    if (f >= 1172 && f < 1232) {   // only while the narration speaks of the antenna: he checks the mast and shakes his head at the clear picture
+      const hp = onCard(cam, [ANT[0] + 0.78, jz], [ANT[0] + 0.44, ANT_Y + 0.5 - jy, ANT[1]]);
+      put(out, cam, t, 5, "joko", JOKO, "joko", [ANT[0] + 0.78, jy, jz], { expr: ex(f, [[0, "neutral"], [1170, "dazed"], [1225, "grin"]]), look: -1, prop: ["grab", hp[0], hp[1]], headTilt: f >= 1170 && f < 1230 ? 11 * Math.sin((f - 1170) * 0.35) : sw(5) }, 1, true);
+    }
     // the TV picture: doubled before (1240-1262), clear after with a sparkle
     const sx = TV[0], sy = TV[1] + 0.35, sz = TV[2] + 0.24;
     out.fx.push({ key: f < 1262 ? "tv_ghost" : "tv_clear", cw: 512, ch: 384, draw: f < 1262 ? TV_GHOST : TV_CLEAR, x: sx, y: sy, z: sz, w: 0.7, h: 0.525, wall: true });
