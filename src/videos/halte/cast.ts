@@ -409,7 +409,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       else put(out, cam, t, 3, "sinta", SINTA, "sinta", [sw0.x, TR, sw0.z], { expr: sEx, look: -1, ...wob(3), ...talk("sinta", f), prop: ["item", 13, 0] });
     }
     // Ibu Raka on her teras, looking down the street, anxious
-    put(out, cam, t, 4, "ibu", IBU, "ibu", [(RUMAH.x0 + RUMAH.x1) / 2 + 0.4, TR + 0.12, 10.85], { expr: ex(f, [[0, "nervous"], [890, "pained"], [920, "nervous"]]), look: 1, headTilt: 6 * Math.sin(t * 1.3) });
+    put(out, cam, t, 4, "ibu", IBU, "ibu", [(RUMAH.x0 + RUMAH.x1) / 2 + 0.4, TR + 0.12, 10.85], { expr: ex(f, [[0, "nervous"], [890, "sad"], [920, "nervous"]]), look: 1, headTilt: 6 * Math.sin(t * 1.3) });
     // the old halte as a memory: fades in behind him (250-275), bench and roof go (335-375)
     if (id === 2) out.halte = Math.min(0.62 * ramp(f, 250, 275), 0.62 * (1 - ramp(f, 335, 375)));
     // help card: "satu pohon" (441-452)
@@ -452,7 +452,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     const bx = f < 2250 ? BUS_STOP_X - brakeRun(f, 1991, 2051, 12) : BUS_STOP_X + leaveRun(f, 2250, 2.6, 11);
     out.bus = busPose(bx, f < 2250 ? ramp(f, 2078, 2098) * (1 - ramp(f, 2205, 2222)) : 0, true);
     for (const s2 of [-1, 1]) card(out, "halo", 256, 256, haloDraw, bx + 5.35, 0.78, BUS_Z + s2 * 0.95, 1.1, 1.1, true);
-    put(out, cam, t, 7, "joko", JOKO, "joko", [bx + 3.9, 0.62, BUS_Z + 0.6], { expr: ex(f, [[0, "neutral"], [2100, "smile"]]), mode: "sit", seat: SEAT, look: -1, wave: f >= 2100 && f < 2130 ? 1 : undefined }, 1, true);
+    put(out, cam, t, 7, "joko", JOKO, "joko", [bx + 3.9, 0.62, BUS_Z + 0.6], { expr: ex(f, [[0, "smile_closed"], [2100, "smile"]]), mode: "sit", seat: SEAT, look: -1, wave: f >= 2100 && f < 2130 ? 1 : undefined }, 1, true);
     // Raka: sits, sees him (2121), stands (2140), runs to him (2152-2173), the hug, lifted up
     const rEx = ex(f, [[1975, "sad"], [2046, "nervous"], [2121, "shock"], [2150, "relief_open"], [2173, "relief_open"], [2230, "laugh"], [2300, "relief_open"]]);
     const HX = -1.85, HZ = 0.45;   // the hug: father at (HX, HZ) facing east, Raka lifted against him
