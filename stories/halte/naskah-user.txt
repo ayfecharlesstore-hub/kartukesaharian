@@ -1,0 +1,108 @@
+CALON VIDEO #26 - OH TERNYATA (TWIST HARU)
+
+JUDUL
+Anak Itu Menunggu di Halte yang Sudah Dibongkar
+
+NASKAH NARASI UNTUK TTS GOOGLE AI STUDIO
+Tag di dalam kurung sudut <...> adalah penanda gaya bicara untuk TTS Google AI Studio, bukan untuk dibaca.
+Narasi utuh, tidak dipangkas.
+
+<warm storytelling voice, relaxed pace> Setiap sore sepulang sekolah, Raka duduk menunggu di pinggir jalan, di tempat halte lama yang sudah dibongkar.
+<curious, slightly puzzled> Haltenya sudah tidak ada. Bangku dan atapnya hilang, tinggal trotoar kosong dan satu pohon kecil.
+<whispering, gossipy tone> Warga berbisik di warung Bu Painem, <soft chuckle> "Busnya saja sudah tidak lewat sini. Dia menunggu apa?"
+<young female voice, concerned> Temannya, Sinta, bertanya, "Ka, kamu tidak pulang? Ibumu pasti mencari."
+<calm, soft young male voice> Raka menggeleng sambil memeluk tas sekolahnya. "Sebentar lagi. Aku harus menunggu di sini."
+<suspenseful, hushed voice> Sore itu hujan turun. Raka tetap duduk di trotoar, basah kuyup, menatap ujung jalan.
+<emotional, nostalgic, slower pace> Ternyata, dulu ayahnya berangkat merantau dari halte itu. Sebelum naik bus, ayahnya berpesan, "Kalau Ayah pulang, tunggu Ayah di halte ini, ya."
+<soft, moved> Haltenya memang sudah dibongkar, tapi Raka takut ayahnya tidak menemukan tempat mereka berjanji.
+<joyful, bright tone> Menjelang magrib, sebuah bus berhenti tidak jauh dari sana. Ayahnya turun, berlari memeluk Raka.
+<warm, tender closing> Yang ditunggu Raka bukan busnya, melainkan janji ayahnya.
+<friendly closing, inviting> Pernahkah kamu menunggu seseorang di tempat yang sudah berubah?
+
+RINCIAN KARAKTER
+
+1. Raka - anak yang menunggu, tokoh utama
+   Usia 10 tahun. Wajah oval, rambut hitam pendek, mata besar penuh harap.
+   Pakaian: seragam sekolah putih-merah, tas ransel biru, sepatu hitam.
+   Ciri khas: duduk di trotoar bekas halte sambil memeluk tas, menatap ujung jalan.
+   Ekspresi: sabar menunggu, basah kuyup saat hujan, menangis bahagia saat ayahnya datang.
+
+2. Ayah Raka - perantau yang pulang
+   Usia 38 tahun. Wajah tegas berjanggut tipis, kulit sawo matang.
+   Pakaian: kemeja kotak-kotak, celana panjang hitam, tas ransel besar.
+   Ciri khas: turun dari bus membawa oleh-oleh, berlari memeluk Raka.
+   Peran: sumber janji di halte dan twist haru di akhir.
+
+3. Sinta - teman sekolah Raka
+   Usia 10 tahun. Rambut hitam dikepang dua.
+   Pakaian: seragam sekolah putih-merah, tas ransel merah muda.
+   Ciri khas: membawa payung kecil, mengajak Raka pulang.
+   Peran: mewakili pertanyaan penonton, kenapa Raka tetap menunggu.
+
+4. Bu Painem - pemilik warung dekat bekas halte
+   Usia 58 tahun. Wajah bulat, rambut disanggul.
+   Pakaian: daster bunga hijau, celemek.
+   Ciri khas: membawa gelas teh, berbisik heran di warungnya.
+   Peran: mewakili warga yang menganggap Raka aneh.
+
+5. Ibu Raka - ibu yang menunggu di rumah
+   Usia 35 tahun. Wajah lembut, rambut diikat.
+   Pakaian: daster biru, selendang di bahu.
+   Ciri khas: berdiri di teras rumah menatap gang, cemas Raka belum pulang.
+   Peran: memperkuat rasa menunggu dari dua sisi.
+
+6. Pak Haji Rahman - sesepuh kampung
+   Usia 68 tahun. Janggut putih pendek, wajah teduh.
+   Pakaian: baju koko putih, peci putih, sarung kotak-kotak.
+   Peran: memberi Raka payung saat hujan dan menemani menunggu.
+
+7. Mas Joko - sopir bus
+   Usia 40 tahun. Wajah ramah, topi pet.
+   Pakaian: seragam sopir biru muda.
+   Ciri khas: menghentikan bus tidak jauh dari bekas halte agar ayah Raka bisa turun.
+   Peran: pengantar momen kepulangan ayah Raka.
+
+8. Warga - NPC
+   Warga kampung berbagai usia: ibu-ibu di warung, bapak-bapak di pos ronda, anak sekolah lain, pedagang keliling.
+   Peran: berbisik penasaran, menonton Raka menunggu, ikut terharu saat ayahnya pulang.
+   Catatan: karakter latar ini cukup ditulis warga, tidak perlu nama satu per satu.
+
+RINCIAN LOKASI
+
+1. Bekas halte di pinggir jalan - sore hari
+   Trotoar kosong tempat halte lama berdiri, satu pohon kecil, bekas tiang halte masih terlihat.
+   Raka duduk di trotoar dengan tas sekolah, menatap ujung jalan.
+   Adegan: pembuka, Raka menunggu di tempat yang haltenya sudah hilang.
+
+2. Jalan raya kampung
+   Jalan aspal dua arah, angkot dan motor lalu lalang, tidak ada bus yang berhenti.
+   Adegan: menegaskan bus sudah tidak lewat dan berhenti di sana.
+
+3. Warung Bu Painem
+   Warung kecil di seberang bekas halte, bangku kayu, gelas teh dan gorengan di meja.
+   Warga duduk santai dan berbisik membicarakan Raka.
+   Adegan: sumber bisik-bisik warga.
+
+4. Gerbang sekolah Raka
+   Gerbang besi sekolah dasar, anak-anak pulang berhamburan, Sinta mengajak Raka pulang.
+   Adegan: Raka berpisah dari teman-temannya dan berjalan ke bekas halte.
+
+5. Halte lama - flashback bertahun-tahun lalu
+   Halte sederhana beratap seng, bangku kayu panjang, bus antarkota berhenti.
+   Ayah Raka naik bus sambil berpesan agar Raka menunggunya di halte itu.
+   Adegan: asal janji antara Raka dan ayahnya.
+
+6. Teras rumah Raka
+   Teras rumah sederhana, kursi plastik, lampu teras mulai menyala menjelang magrib.
+   Ibu Raka berdiri cemas menatap gang, menunggu Raka pulang.
+   Adegan: rasa cemas dan menunggu dari sisi ibu.
+
+7. Bekas halte - hujan menjelang magrib, adegan penutup
+   Trotoar basah, hujan gerimis, lampu jalan menyala, bus berhenti tidak jauh dari bekas halte.
+   Ayah Raka turun dan berlari memeluk Raka, warga menonton terharu.
+   Adegan: penutup, janji ayah ditepati di tempat yang sama.
+
+BEKAS HALTE
+Trotoar kosong dengan bekas tiang halte dan satu pohon kecil, tanpa bangku dan tanpa atap.
+Di flashback, halte masih utuh: atap seng, bangku kayu panjang, papan nama halte.
+Kontras keduanya penting: tempatnya berubah, janjinya tidak.

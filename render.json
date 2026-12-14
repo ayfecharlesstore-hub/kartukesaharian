@@ -1,9 +1,9 @@
 {
- "composition": "Kaos",
- "total_frames": 2100,
+ "composition": "Halte",
+ "total_frames": 2545,
  "scale": 1,
- "audio": "stories/kaos/audio/mix.wav",
- "title": "25 Anak Kos Itu Menjemur Kaos Kaki di Antena TV Tetangga",
- "metadata": "stories/kaos/25-anak-kos-itu-menjemur-kaos-kaki-di-antena-tv-tetangga.txt",
- "rev": 2
+ "audio": "stories/halte/audio/mix.wav",
+ "title": "26 Anak Itu Menunggu di Halte yang Sudah Dibongkar",
+ "metadata": "stories/halte/26-anak-itu-menunggu-di-halte-yang-sudah-dibongkar.txt",
+ "rev": 1
 }
