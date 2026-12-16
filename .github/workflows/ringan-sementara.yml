@@ -1,0 +1,35 @@
+name: Salinan ringan sementara (kantin)
+on:
+  push:
+    branches: ["claude/project-thread-m2jqop"]
+    paths: [".github/workflows/ringan-sementara.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  ringan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: "28 Ibu Kantin yang Selalu Salah Hitung Kembalian"
+          path: paket
+          run-id: 49732202169
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Buat salinan ringan
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg; }
+          ls -la paket
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of compact paket/*.mp4
+          mkdir -p kirim
+          ffmpeg -v error -i paket/*.mp4 -vf scale=540:960 -c:v libx264 -preset slow -crf 27 -c:a aac -b:a 96k -movflags +faststart kirim/kantin-ringan.mp4
+          ls -la kirim
+      - name: Taruh di cabang sementara
+        run: |
+          cd kirim
+          git init -q -b ringan-sementara-kangkung
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add kantin-ringan.mp4
+          git commit -q -m "salinan ringan sementara (dihapus setelah diambil)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ringan-sementara-kangkung
