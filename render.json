@@ -1,9 +1,9 @@
 {
- "composition": "Halte",
- "total_frames": 2545,
+ "composition": "Kangkung",
+ "total_frames": 2530,
  "scale": 1,
- "audio": "stories/halte/audio/mix.wav",
- "title": "26 Anak Itu Menunggu di Halte yang Sudah Dibongkar",
- "metadata": "stories/halte/26-anak-itu-menunggu-di-halte-yang-sudah-dibongkar.txt",
+ "audio": "stories/kangkung/audio/mix.wav",
+ "title": "27 Kangkung yang Tertinggal di Pagar",
+ "metadata": "stories/kangkung/27-kangkung-yang-tertinggal-di-pagar.txt",
  "rev": 1
 }

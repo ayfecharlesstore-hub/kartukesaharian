@@ -4,3 +4,4 @@ out
 stories/*/audio/tmp
 stories/*/audio/pre.wav
 stories/*/sfx/*.mp3
+__pycache__
